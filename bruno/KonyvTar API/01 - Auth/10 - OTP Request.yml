@@ -1,0 +1,33 @@
+info:
+  name: 10 - OTP Request
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/otp/request"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{otherReaderEmail}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("otpCode", res.body.debug_code);
+    - type: tests
+      code: |-
+        test("accepts the OTP request", function() {
+          expect(res.status).to.equal(202);
+          expect(res.body.message).to.be.a("string");
+        });
+
+        test("exposes a six digit debug code locally", function() {
+          expect(res.body.debug_code).to.match(/^\d{6}$/);
+        });
+
+settings:
+  encodeUrl: true

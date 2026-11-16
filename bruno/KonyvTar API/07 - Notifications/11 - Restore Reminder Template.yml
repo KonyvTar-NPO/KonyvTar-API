@@ -1,0 +1,29 @@
+info:
+  name: 11 - Restore Reminder Template
+  type: http
+  seq: 11
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/notification-dictionaries/reminder"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "message": "{{originalReminderMessage}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("restores the seeded reminder template", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.message).to.equal(bru.getVar("originalReminderMessage"));
+        });
+
+settings:
+  encodeUrl: true

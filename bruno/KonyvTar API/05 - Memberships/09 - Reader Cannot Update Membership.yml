@@ -1,0 +1,28 @@
+info:
+  name: 09 - Reader Cannot Update Membership
+  type: http
+  seq: 9
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/memberships/{{membershipId}}"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "active"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from changing their own status", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

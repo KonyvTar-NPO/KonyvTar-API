@@ -1,0 +1,45 @@
+info:
+  name: 02 - Register
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Bruno",
+        "last_name": "Reader",
+        "email": "{{newUserEmail}}",
+        "phone_number": "+36301112233",
+        "password": "{{newUserPassword}}",
+        "password_confirmation": "{{newUserPassword}}",
+        "gdpr_accepted": true
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("newUserToken", res.body.token);
+        bru.setVar("newUserId", res.body.user.id);
+    - type: tests
+      code: |-
+        test("creates a reader account", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.message).to.equal("Registration successful.");
+          expect(res.body.token).to.be.a("string").and.not.empty;
+          expect(res.body.token_type).to.equal("Bearer");
+        });
+
+        test("returns the registered reader", function() {
+          expect(res.body.user.email).to.equal(bru.getVar("newUserEmail"));
+          expect(res.body.user.role).to.equal("user");
+          expect(res.body.user.status).to.equal("active");
+          expect(res.body.user.gdpr_accepted).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,27 @@
+info:
+  name: 03 - Show User
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users/{{readerId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a user with memberships and borrowings", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("readerId"));
+          expect(res.body.data.email).to.equal(bru.getVar("readerEmail"));
+          expect(res.body.data.memberships).to.be.an("array");
+          expect(res.body.data.managed_libraries).to.be.an("array");
+          expect(res.body.data.borrowings).to.be.an("array").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true

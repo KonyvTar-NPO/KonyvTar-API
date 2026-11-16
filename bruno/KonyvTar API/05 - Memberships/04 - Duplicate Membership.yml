@@ -1,0 +1,29 @@
+info:
+  name: 04 - Duplicate Membership
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/memberships"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "library_id": "{{libraryId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("rejects duplicate memberships", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property("library_id");
+        });
+
+settings:
+  encodeUrl: true

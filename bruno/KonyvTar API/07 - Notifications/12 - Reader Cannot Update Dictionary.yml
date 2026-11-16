@@ -1,0 +1,28 @@
+info:
+  name: 12 - Reader Cannot Update Dictionary
+  type: http
+  seq: 12
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/notification-dictionaries/reminder"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "message": "Forbidden template"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("reserves dictionary updates for administrators", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

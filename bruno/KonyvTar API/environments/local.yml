@@ -1,0 +1,26 @@
+name: local
+variables:
+  - name: appUrl
+    value: http://127.0.0.1:8000
+  - name: baseUrl
+    value: http://127.0.0.1:8000/api/v1
+  - name: readerEmail
+    value: olvaso1@konyvtar.test
+  - name: readerPassword
+    value: Jelszo123!
+  - name: otherReaderEmail
+    value: olvaso2@konyvtar.test
+  - name: librarianEmail
+    value: konyvtaros1@konyvtar.test
+  - name: librarian2Email
+    value: konyvtaros2@konyvtar.test
+  - name: adminEmail
+    value: admin@konyvtar.test
+  - name: staffPassword
+    value: Jelszo123!
+  - name: newUserPassword
+    value: Secret123!
+  - name: changedPassword
+    value: Changed123!
+  - name: resetPassword
+    value: Reset123!

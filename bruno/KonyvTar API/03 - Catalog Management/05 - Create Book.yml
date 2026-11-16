@@ -1,0 +1,41 @@
+info:
+  name: 05 - Create Book
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/books"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "isbn": "{{uniqueBookIsbn}}",
+        "title": "Bruno E2E Book {{runId}}",
+        "author_id": "{{createdAuthorId}}",
+        "publisher_id": "{{createdPublisherId}}",
+        "publication_year": 2024,
+        "genre": "Teszt regény"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("createdBookIsbn", res.body.data.isbn);
+    - type: tests
+      code: |-
+        test("creates a book as staff", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.message).to.equal("Book created.");
+          expect(res.body.data.isbn).to.equal(bru.getVar("uniqueBookIsbn"));
+          expect(res.body.data.title).to.equal(`Bruno E2E Book ${bru.getVar("runId")}`);
+          expect(res.body.data.author_id).to.equal(bru.getVar("createdAuthorId"));
+          expect(res.body.data.publisher_id).to.equal(bru.getVar("createdPublisherId"));
+        });
+
+settings:
+  encodeUrl: true

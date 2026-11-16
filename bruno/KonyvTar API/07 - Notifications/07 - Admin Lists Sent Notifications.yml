@@ -1,0 +1,26 @@
+info:
+  name: 07 - Admin Lists Sent Notifications
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications?status=sent&per_page=5"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("filters notifications by status", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").with.lengthOf(5);
+          res.body.data.forEach((notification) => {
+            expect(notification.status).to.equal("sent");
+          });
+        });
+
+settings:
+  encodeUrl: true

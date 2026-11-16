@@ -1,0 +1,23 @@
+info:
+  name: 12 - Cannot Delete Reader With Borrowings
+  type: http
+  seq: 12
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/users/{{readerId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("protects users with borrowing history", function() {
+          expect(res.status).to.equal(409);
+          expect(res.body.message).to.include("cannot be deleted");
+        });
+
+settings:
+  encodeUrl: true

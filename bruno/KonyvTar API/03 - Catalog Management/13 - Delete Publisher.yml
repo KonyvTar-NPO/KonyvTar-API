@@ -1,0 +1,22 @@
+info:
+  name: 13 - Delete Publisher
+  type: http
+  seq: 13
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/publishers/{{createdPublisherId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes a publisher", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

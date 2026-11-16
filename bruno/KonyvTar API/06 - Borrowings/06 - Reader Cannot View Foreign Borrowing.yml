@@ -1,0 +1,22 @@
+info:
+  name: 06 - Reader Cannot View Foreign Borrowing
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings/{{foreignBorrowingId}}"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids reading another reader's borrowing", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

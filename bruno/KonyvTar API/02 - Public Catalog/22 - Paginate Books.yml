@@ -1,0 +1,23 @@
+info:
+  name: 22 - Paginate Books
+  type: http
+  seq: 22
+
+http:
+  method: GET
+  url: "{{baseUrl}}/books?per_page=2&page=2"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("honours pagination parameters", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").with.lengthOf(2);
+          expect(res.body.meta.current_page).to.equal(2);
+          expect(res.body.meta.per_page).to.equal(2);
+          expect(res.body.links).to.have.property("next");
+        });
+
+settings:
+  encodeUrl: true

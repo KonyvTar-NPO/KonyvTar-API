@@ -1,0 +1,23 @@
+info:
+  name: 11 - Delete Book Copy
+  type: http
+  seq: 11
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/book-copies/{{managedCopyCode}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes a copy without borrowing history", function() {
+          expect(res.status).to.equal(204);
+          expect(res.body).to.equal(undefined);
+        });
+
+settings:
+  encodeUrl: true

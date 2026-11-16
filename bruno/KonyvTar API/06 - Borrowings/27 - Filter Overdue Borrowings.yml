@@ -1,0 +1,26 @@
+info:
+  name: 27 - Filter Overdue Borrowings
+  type: http
+  seq: 27
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings?overdue=1&per_page=100"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns only overdue borrowings", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((borrowing) => {
+            expect(borrowing.is_overdue).to.equal(true);
+          });
+        });
+
+settings:
+  encodeUrl: true

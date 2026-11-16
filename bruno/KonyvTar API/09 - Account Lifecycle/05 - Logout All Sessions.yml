@@ -1,0 +1,23 @@
+info:
+  name: 05 - Logout All Sessions
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/logout-all"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("revokes every token for the user", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.message).to.equal("All sessions have been revoked.");
+        });
+
+settings:
+  encodeUrl: true

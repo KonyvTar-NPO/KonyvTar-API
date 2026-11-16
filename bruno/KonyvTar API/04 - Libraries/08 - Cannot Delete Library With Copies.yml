@@ -1,0 +1,23 @@
+info:
+  name: 08 - Cannot Delete Library With Copies
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/libraries/{{libraryId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("protects libraries with copies or borrowings", function() {
+          expect(res.status).to.equal(409);
+          expect(res.body.message).to.include("cannot be deleted");
+        });
+
+settings:
+  encodeUrl: true

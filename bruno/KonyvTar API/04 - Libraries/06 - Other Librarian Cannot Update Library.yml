@@ -1,0 +1,28 @@
+info:
+  name: 06 - Other Librarian Cannot Update Library
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/libraries/{{createdLibraryId}}"
+  auth:
+    type: bearer
+    token: "{{librarian2Token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Forbidden Update {{runId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids librarians from editing libraries they do not manage", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

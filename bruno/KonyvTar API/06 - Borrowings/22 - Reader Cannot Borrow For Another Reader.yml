@@ -1,0 +1,30 @@
+info:
+  name: 22 - Reader Cannot Borrow For Another Reader
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: "{{baseUrl}}/borrowings"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "inventory_code": "{{testCopyCode}}",
+        "user_id": "{{adminId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from borrowing for someone else", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property("user_id");
+        });
+
+settings:
+  encodeUrl: true

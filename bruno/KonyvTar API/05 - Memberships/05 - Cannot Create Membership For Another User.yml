@@ -1,0 +1,29 @@
+info:
+  name: 05 - Cannot Create Membership For Another User
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/memberships"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "library_id": "{{libraryId}}",
+        "user_id": "{{readerId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from managing another reader's membership", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

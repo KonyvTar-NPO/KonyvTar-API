@@ -1,0 +1,28 @@
+info:
+  name: 08 - Other Librarian Cannot Update Membership
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/memberships/{{membershipId}}"
+  auth:
+    type: bearer
+    token: "{{librarian2Token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "active"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids librarians from another library", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

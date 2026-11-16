@@ -1,0 +1,21 @@
+info:
+  name: 12 - Copy Borrowed
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{baseUrl}}/book-copies/{{testCopyCode}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("marks the copy as borrowed", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.book_status).to.equal("borrowed");
+          expect(res.body.data.active_borrowing.id).to.equal(bru.getVar("staffBorrowingId"));
+        });
+
+settings:
+  encodeUrl: true

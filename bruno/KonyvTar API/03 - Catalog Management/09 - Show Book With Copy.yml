@@ -1,0 +1,25 @@
+info:
+  name: 09 - Show Book With Copy
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/books/{{createdBookIsbn}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("includes the created copy on the book", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.copies_count).to.equal(1);
+          expect(res.body.data.copies).to.be.an("array").with.lengthOf(1);
+          expect(res.body.data.copies[0].inventory_code).to.equal(bru.getVar("managedCopyCode"));
+        });
+
+settings:
+  encodeUrl: true

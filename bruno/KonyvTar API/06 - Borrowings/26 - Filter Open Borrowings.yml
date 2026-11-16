@@ -1,0 +1,26 @@
+info:
+  name: 26 - Filter Open Borrowings
+  type: http
+  seq: 26
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings?open=1&per_page=100"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns only active and overdue borrowings", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((borrowing) => {
+            expect(["active", "overdue"]).to.include(borrowing.status);
+          });
+        });
+
+settings:
+  encodeUrl: true

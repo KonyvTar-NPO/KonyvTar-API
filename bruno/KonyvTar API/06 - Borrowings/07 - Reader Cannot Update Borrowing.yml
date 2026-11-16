@@ -1,0 +1,28 @@
+info:
+  name: 07 - Reader Cannot Update Borrowing
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/borrowings/{{borrowingId}}"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "due_date": "{{futureDueDate}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from editing loan terms", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

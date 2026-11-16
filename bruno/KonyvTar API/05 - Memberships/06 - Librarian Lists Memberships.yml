@@ -1,0 +1,28 @@
+info:
+  name: 06 - Librarian Lists Memberships
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/memberships?library_id={{libraryId}}&per_page=100"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("scopes memberships to the librarian's library", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((membership) => {
+            expect(membership.library_id).to.equal(bru.getVar("libraryId"));
+          });
+          const ids = res.body.data.map((membership) => membership.id);
+          expect(ids).to.include(bru.getVar("membershipId"));
+        });
+
+settings:
+  encodeUrl: true

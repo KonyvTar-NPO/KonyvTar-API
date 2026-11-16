@@ -1,0 +1,30 @@
+info:
+  name: 16 - Librarian Marks Book Lost
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/borrowings/{{overdueBorrowingId}}/lost"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("marks an open overdue borrowing as lost", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.status).to.equal("lost");
+          expect(res.body.data.is_overdue).to.equal(false);
+        });
+
+        test("fails pending reminders", function() {
+          res.body.data.notifications.forEach((notification) => {
+            expect(notification.status).to.equal("failed");
+          });
+        });
+
+settings:
+  encodeUrl: true

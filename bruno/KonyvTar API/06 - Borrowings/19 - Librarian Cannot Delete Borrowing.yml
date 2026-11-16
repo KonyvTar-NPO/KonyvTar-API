@@ -1,0 +1,22 @@
+info:
+  name: 19 - Librarian Cannot Delete Borrowing
+  type: http
+  seq: 19
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/borrowings/{{overdueBorrowingId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("reserves borrowing deletion for administrators", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

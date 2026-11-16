@@ -1,0 +1,29 @@
+info:
+  name: 23 - Borrowing Validation Errors
+  type: http
+  seq: 23
+
+http:
+  method: POST
+  url: "{{baseUrl}}/borrowings"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "inventory_code": "NO-SUCH-COPY-{{runId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("validates the inventory code", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property("inventory_code");
+        });
+
+settings:
+  encodeUrl: true

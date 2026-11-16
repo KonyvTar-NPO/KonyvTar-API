@@ -1,0 +1,23 @@
+info:
+  name: 02 - Search Libraries
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/libraries?search=Mintav%C3%A1ros&per_page=5"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("filters libraries by name", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((library) => {
+            expect(library.name.toLowerCase()).to.include("mintaváros");
+          });
+        });
+
+settings:
+  encodeUrl: false

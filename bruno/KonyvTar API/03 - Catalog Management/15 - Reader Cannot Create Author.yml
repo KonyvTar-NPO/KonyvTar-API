@@ -1,0 +1,28 @@
+info:
+  name: 15 - Reader Cannot Create Author
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/authors"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Forbidden Author {{runId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from managing the catalog", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

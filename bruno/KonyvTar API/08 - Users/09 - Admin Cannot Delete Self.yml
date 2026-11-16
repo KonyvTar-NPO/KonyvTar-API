@@ -1,0 +1,22 @@
+info:
+  name: 09 - Admin Cannot Delete Self
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/users/{{adminId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("prevents self deletion", function() {
+          expect(res.status).to.equal(422);
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,22 @@
+info:
+  name: 20 - Admin Deletes Lost Borrowing
+  type: http
+  seq: 20
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/borrowings/{{overdueBorrowingId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes the lost borrowing record", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

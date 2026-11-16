@@ -1,0 +1,44 @@
+info:
+  name: 06 - Create User
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Bruno",
+        "last_name": "Managed",
+        "email": "{{managedUserEmail}}",
+        "phone_number": "+36307778899",
+        "password": "{{newUserPassword}}",
+        "password_confirmation": "{{newUserPassword}}",
+        "role": "librarian",
+        "status": "active",
+        "gdpr_accepted": true
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("managedUserId", res.body.data.id);
+    - type: tests
+      code: |-
+        test("creates a user as admin", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.message).to.equal("User created.");
+          expect(res.body.data.email).to.equal(bru.getVar("managedUserEmail"));
+          expect(res.body.data.role).to.equal("librarian");
+          expect(res.body.data.status).to.equal("active");
+          expect(res.body.data.gdpr_accepted).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true

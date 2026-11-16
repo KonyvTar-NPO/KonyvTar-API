@@ -1,0 +1,35 @@
+info:
+  name: 01 - Join Library
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/memberships"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "library_id": "{{libraryId}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("membershipId", res.body.data.id);
+    - type: tests
+      code: |-
+        test("creates a membership for the authenticated reader", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.message).to.equal("Membership created.");
+          expect(res.body.data.user_id).to.equal(bru.getVar("newUserId"));
+          expect(res.body.data.library_id).to.equal(bru.getVar("libraryId"));
+          expect(res.body.data.status).to.equal("active");
+        });
+
+settings:
+  encodeUrl: true

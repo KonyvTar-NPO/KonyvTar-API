@@ -1,0 +1,21 @@
+info:
+  name: 05 - Show Library By New QR
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/libraries/by-qr/{{createdLibraryQr}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("resolves the regenerated QR token", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("createdLibraryId"));
+          expect(res.body.data.qr_code_token).to.equal(bru.getVar("createdLibraryQr"));
+        });
+
+settings:
+  encodeUrl: true

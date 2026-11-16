@@ -1,0 +1,23 @@
+info:
+  name: 03 - Show Library
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/libraries/{{libraryId}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the requested library", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("libraryId"));
+          expect(res.body.data.name).to.equal(bru.getVar("libraryName"));
+          expect(res.body.data).to.have.property("admin_user");
+          expect(res.body.data).to.have.property("book_copies_count");
+        });
+
+settings:
+  encodeUrl: true

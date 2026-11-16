@@ -1,0 +1,35 @@
+info:
+  name: 11 - Librarian Lends To Reader
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/borrowings"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "inventory_code": "{{testCopyCode}}",
+        "user_id": "{{readerId}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("staffBorrowingId", res.body.data.id);
+    - type: tests
+      code: |-
+        test("lets a librarian lend to a member", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.data.user_id).to.equal(bru.getVar("readerId"));
+          expect(res.body.data.librarian_id).to.equal(bru.getVar("librarianId"));
+          expect(res.body.data.status).to.equal("active");
+        });
+
+settings:
+  encodeUrl: true

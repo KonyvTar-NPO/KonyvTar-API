@@ -1,0 +1,33 @@
+info:
+  name: 20 - List Notification Dictionaries
+  type: http
+  seq: 20
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notification-dictionaries"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const reminder = res.body.data.find((item) => item.type === "reminder");
+        bru.setVar("reminderMessage", reminder ? reminder.message : "");
+    - type: tests
+      code: |-
+        test("returns the three notification templates", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").with.lengthOf(3);
+          const types = res.body.data.map((item) => item.type).sort();
+          expect(types).to.deep.equal(["overdue", "reminder", "return_confirmed"]);
+        });
+
+        test("returns type, message and usage count", function() {
+          const reminder = res.body.data.find((item) => item.type === "reminder");
+          expect(reminder).to.have.all.keys("type", "message", "notifications_count");
+          expect(reminder.message).to.include("{name}");
+          expect(bru.getVar("reminderMessage")).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true

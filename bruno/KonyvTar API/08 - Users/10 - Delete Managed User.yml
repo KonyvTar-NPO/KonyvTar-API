@@ -1,0 +1,22 @@
+info:
+  name: 10 - Delete Managed User
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/users/{{managedUserId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes a user without related borrowings", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

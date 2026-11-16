@@ -1,0 +1,29 @@
+info:
+  name: 04 - Update Publisher
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/publishers/{{createdPublisherId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Bruno E2E Publisher Updated {{runId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates a publisher", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.name).to.equal(`Bruno E2E Publisher Updated ${bru.getVar("runId")}`);
+        });
+
+settings:
+  encodeUrl: true

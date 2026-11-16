@@ -1,0 +1,32 @@
+info:
+  name: 11 - OTP Verify
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/otp/verify"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{otherReaderEmail}}",
+        "code": "{{otpCode}}",
+        "device_name": "bruno-otp"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("otpToken", res.body.token);
+    - type: tests
+      code: |-
+        test("exchanges the code for a token", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.token).to.be.a("string").and.not.empty;
+          expect(res.body.user.email).to.equal(bru.getVar("otherReaderEmail"));
+        });
+
+settings:
+  encodeUrl: true

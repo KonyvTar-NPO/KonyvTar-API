@@ -1,0 +1,30 @@
+info:
+  name: 06 - Librarian Marks Notification Sent
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/notifications/{{notificationId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "sent"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("allows the managing librarian to update status", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("notificationId"));
+          expect(res.body.data.status).to.equal("sent");
+        });
+
+settings:
+  encodeUrl: true

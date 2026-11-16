@@ -1,0 +1,22 @@
+info:
+  name: 01 - Delete Test Borrowing
+  type: http
+  seq: 1
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/borrowings/{{borrowingId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("removes the returned borrowing used by the suite", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,48 @@
+info:
+  name: 01 - Prepare Run
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{appUrl}}/up"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const pad = (value) => String(value).padStart(2, "0");
+        const toDate = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+        const today = new Date();
+        const runId = `${today.getTime()}${Math.floor(Math.random() * 100)}`;
+        const overdueBorrowed = new Date(today);
+        const overdueDue = new Date(today);
+        const futureDue = new Date(today);
+        overdueBorrowed.setDate(overdueBorrowed.getDate() - 40);
+        overdueDue.setDate(overdueDue.getDate() - 10);
+        futureDue.setDate(futureDue.getDate() + 14);
+
+        bru.setVar("runId", runId);
+        bru.setVar("dateToday", toDate(today));
+        bru.setVar("overdueBorrowedAt", toDate(overdueBorrowed));
+        bru.setVar("overdueDueDate", toDate(overdueDue));
+        bru.setVar("futureDueDate", toDate(futureDue));
+        bru.setVar("newUserEmail", `bruno.reader.${runId}@konyvtar.test`);
+        bru.setVar("managedUserEmail", `bruno.staff.${runId}@konyvtar.test`);
+        bru.setVar("uniqueBookIsbn", `978${runId}`);
+        bru.setVar("uniqueInventoryCode", `BR-${runId}`);
+        bru.setVar("borrowCopyCode", `BR-BORROW-${runId}`);
+    - type: tests
+      code: |-
+        test("application is reachable", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("run variables are initialised", function() {
+          expect(bru.getVar("runId")).to.be.a("string").and.not.empty;
+          expect(bru.getVar("newUserEmail")).to.include("@konyvtar.test");
+        });
+
+settings:
+  encodeUrl: true
