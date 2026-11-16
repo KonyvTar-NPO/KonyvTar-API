@@ -1,0 +1,151 @@
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+/node_modules
+/.npm
+/.yarn
+/.pnpm-store
+/vendor
+composer.phar
+/auth.json
+
+# ---------------------------------------------------------------------------
+# Environment and secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+/storage/*.key
+*.pem
+*.p12
+*.pfx
+
+# ---------------------------------------------------------------------------
+# Laravel runtime and generated files
+# ---------------------------------------------------------------------------
+/bootstrap/ssr
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/pail
+/storage/debugbar
+/bootstrap/cache/*.php
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# ---------------------------------------------------------------------------
+# Logs and temporary files
+# ---------------------------------------------------------------------------
+*.log
+*.log.*
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*~
+*.swp
+*.swo
+
+# ---------------------------------------------------------------------------
+# Testing, static analysis and coverage
+# ---------------------------------------------------------------------------
+.phpunit.result.cache
+/.phpunit.cache
+.php-cs-fixer.cache
+.phpstan.cache
+.phpstan.result.cache
+/.phpstan
+/.rector-cache
+/build
+/coverage
+/coverage.xml
+/clover.xml
+/junit.xml
+.nyc_output
+
+# ---------------------------------------------------------------------------
+# Frontend tooling
+# ---------------------------------------------------------------------------
+/dist
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Local databases, exports and archives
+# ---------------------------------------------------------------------------
+/*.sql
+/*.sql.gz
+/*.dump
+/*.zip
+/database/*.sql
+/database/*.sql.gz
+/database/*.sqlite*
+/database/*.dump
+/database/*.zip
+/database/database/
+
+# ---------------------------------------------------------------------------
+# IDE and editor files
+# ---------------------------------------------------------------------------
+/.fleet
+/.history
+/.idea
+/.nova
+/.vscode
+/.zed
+*.iml
+*.ipr
+*.iws
+*.suo
+*.user
+*.userosscache
+*.sublime-workspace
+.project
+.classpath
+.settings/
+nbproject/
+
+# ---------------------------------------------------------------------------
+# AI assistant tooling (regenerate with `php artisan boost:install`)
+# ---------------------------------------------------------------------------
+/.agents/
+/.claude/
+/.codex
+/.cursor/
+/.windsurf/
+/.aider*
+/.continue/
+/.github/skills/
+AGENTS.md
+CLAUDE.md
+
+# ---------------------------------------------------------------------------
+# Operating system files
+# ---------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.directory
+.Trash-*
+
+# ---------------------------------------------------------------------------
+# Tool-specific local config
+# ---------------------------------------------------------------------------
+.phpactor.json
+Homestead.json
+Homestead.yaml
