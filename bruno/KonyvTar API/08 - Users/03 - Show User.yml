@@ -17,7 +17,7 @@ runtime:
         test("returns a user with memberships and borrowings", function() {
           expect(res.status).to.equal(200);
           expect(res.body.data.id).to.equal(bru.getVar("readerId"));
-          expect(res.body.data.email).to.equal(bru.getVar("readerEmail"));
+          expect(res.body.data.email).to.equal(bru.getEnvVar("readerEmail"));
           expect(res.body.data.memberships).to.be.an("array");
           expect(res.body.data.managed_libraries).to.be.an("array");
           expect(res.body.data.borrowings).to.be.an("array").and.not.empty;

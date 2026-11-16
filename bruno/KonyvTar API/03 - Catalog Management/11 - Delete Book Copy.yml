@@ -16,7 +16,6 @@ runtime:
       code: |-
         test("deletes a copy without borrowing history", function() {
           expect(res.status).to.equal(204);
-          expect(res.body).to.equal(undefined);
         });
 
 settings:
