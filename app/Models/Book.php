@@ -16,13 +16,20 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 #[Table(name: 'books', key: 'isbn', keyType: 'string', incrementing: false, timestamps: true)]
 #[RouteKey('isbn')]
-#[Fillable(['isbn', 'title', 'author_id', 'publisher_id', 'publication_year', 'genre'])]
+#[Fillable(['isbn', 'title', 'author_id', 'publisher_id', 'genre_id', 'publication_year'])]
 class Book extends Model
 {
     /** @use HasFactory<BookFactory> */
     use HasFactory;
 
     public const UPDATED_AT = null;
+
+    protected static function booted(): void
+    {
+        static::updating(function (Book $book): void {
+            $book->sync_version++;
+        });
+    }
 
     /**
      * @return array<string, string>
@@ -31,6 +38,7 @@ class Book extends Model
     {
         return [
             'publication_year' => 'integer',
+            'sync_version' => 'integer',
             'created_at' => 'datetime',
         ];
     }
@@ -49,6 +57,14 @@ class Book extends Model
     public function publisher(): BelongsTo
     {
         return $this->belongsTo(Publisher::class);
+    }
+
+    /**
+     * @return BelongsTo<Genre, $this>
+     */
+    public function genre(): BelongsTo
+    {
+        return $this->belongsTo(Genre::class);
     }
 
     /**

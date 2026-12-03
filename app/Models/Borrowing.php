@@ -30,6 +30,13 @@ class Borrowing extends Model
     /** @use HasFactory<BorrowingFactory> */
     use HasFactory, HasUuids;
 
+    protected static function booted(): void
+    {
+        static::updating(function (Borrowing $borrowing): void {
+            $borrowing->sync_version++;
+        });
+    }
+
     /**
      * @return array<string, string>
      */
@@ -41,6 +48,7 @@ class Borrowing extends Model
             'returned_at' => 'date',
             'status' => BorrowingStatus::class,
             'notify_by_email' => 'boolean',
+            'sync_version' => 'integer',
         ];
     }
 

@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Genre;
 use App\Models\Publisher;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,13 +24,7 @@ class BookFactory extends Factory
             'author_id' => Author::factory(),
             'publisher_id' => Publisher::factory(),
             'publication_year' => fake()->numberBetween(1950, (int) date('Y')),
-            'genre' => fake()->randomElement([
-                'Regény',
-                'Ifjúsági regény',
-                'Történelmi regény',
-                'Dráma',
-                'Mesés regény',
-            ]),
+            'genre_id' => Genre::factory(),
         ];
     }
 }

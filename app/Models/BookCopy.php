@@ -23,6 +23,13 @@ class BookCopy extends Model
     /** @use HasFactory<BookCopyFactory> */
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::updating(function (BookCopy $copy): void {
+            $copy->sync_version++;
+        });
+    }
+
     /**
      * @return array<string, string>
      */
@@ -31,6 +38,7 @@ class BookCopy extends Model
         return [
             'book_condition' => BookCondition::class,
             'book_status' => BookStatus::class,
+            'sync_version' => 'integer',
         ];
     }
 

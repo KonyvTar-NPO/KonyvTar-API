@@ -20,7 +20,7 @@ class BookController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Book::query()
-            ->with(['author', 'publisher'])
+            ->with(['author', 'publisher', 'genre'])
             ->withCount(['copies', 'availableCopies']);
 
         $query->when($request->filled('search'), function (Builder $query) use ($request): void {
@@ -33,7 +33,7 @@ class BookController extends Controller
 
         $query->when($request->filled('author_id'), fn (Builder $query) => $query->where('author_id', (string) $request->string('author_id')));
         $query->when($request->filled('publisher_id'), fn (Builder $query) => $query->where('publisher_id', (string) $request->string('publisher_id')));
-        $query->when($request->filled('genre'), fn (Builder $query) => $query->where('genre', (string) $request->string('genre')));
+        $query->when($request->filled('genre_id'), fn (Builder $query) => $query->where('genre_id', (string) $request->string('genre_id')));
         $query->when($request->filled('publication_year'), fn (Builder $query) => $query->where('publication_year', $request->integer('publication_year')));
 
         $query->when($request->filled('available_library_id'), function (Builder $query) use ($request): void {
@@ -75,14 +75,14 @@ class BookController extends Controller
 
         return response()->json([
             'message' => 'Book created.',
-            'data' => new BookResource($book->load(['author', 'publisher', 'authors'])->loadCount(['copies', 'availableCopies'])),
+            'data' => new BookResource($book->load(['author', 'publisher', 'genre', 'authors'])->loadCount(['copies', 'availableCopies'])),
         ], 201);
     }
 
     public function show(Book $book): BookResource
     {
         return new BookResource(
-            $book->load(['author', 'publisher', 'authors', 'copies.library'])
+            $book->load(['author', 'publisher', 'genre', 'authors', 'copies.library'])
                 ->loadCount(['copies', 'availableCopies']),
         );
     }
@@ -105,7 +105,7 @@ class BookController extends Controller
         }
 
         return new BookResource(
-            $book->fresh()->load(['author', 'publisher', 'authors'])->loadCount(['copies', 'availableCopies']),
+            $book->fresh()->load(['author', 'publisher', 'genre', 'authors'])->loadCount(['copies', 'availableCopies']),
         );
     }
 

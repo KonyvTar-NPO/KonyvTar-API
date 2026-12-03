@@ -20,7 +20,8 @@ return new class extends Migration
             $table->foreignUuid('publisher_id')->nullable()
                 ->constrained('publishers')->cascadeOnUpdate()->nullOnDelete();
             $table->year('publication_year')->nullable();
-            $table->string('genre', 100)->nullable()->index();
+            $table->foreignUuid('genre_id')->nullable()
+                ->constrained('genres')->cascadeOnUpdate()->nullOnDelete();
             $table->dateTime('created_at')->useCurrent();
         });
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Genre;
 use App\Models\Library;
 use App\Models\Publisher;
 use App\Models\User;
@@ -58,15 +59,18 @@ class BookApiTest extends TestCase
         Sanctum::actingAs(User::factory()->librarian()->create());
 
         $publisher = Publisher::factory()->create();
+        $genre = Genre::factory()->create(['name' => 'Regény']);
 
         $created = $this->postJson('/api/v1/books', [
             'isbn' => '9789631000019',
             'title' => 'Új könyv',
             'publisher_id' => $publisher->id,
             'publication_year' => 2024,
-            'genre' => 'Regény',
+            'genre_id' => $genre->id,
         ])->assertCreated()
-            ->assertJsonPath('data.title', 'Új könyv');
+            ->assertJsonPath('data.title', 'Új könyv')
+            ->assertJsonPath('data.genre_id', $genre->id)
+            ->assertJsonPath('data.genre.name', 'Regény');
 
         $this->assertDatabaseHas('books', ['isbn' => '9789631000019']);
 

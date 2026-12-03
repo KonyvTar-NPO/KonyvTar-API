@@ -31,7 +31,7 @@ class UpdateBookRequest extends FormRequest
             'author_ids.*' => ['uuid', 'exists:authors,id'],
             'publisher_id' => ['sometimes', 'nullable', 'uuid', 'exists:publishers,id'],
             'publication_year' => ['sometimes', 'nullable', 'integer', 'min:1000', 'max:'.(now()->year + 1)],
-            'genre' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'genre_id' => ['sometimes', 'nullable', 'uuid', 'exists:genres,id'],
         ];
     }
 }

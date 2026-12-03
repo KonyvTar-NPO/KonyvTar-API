@@ -25,7 +25,7 @@ class StoreBookRequest extends FormRequest
             'author_ids.*' => ['uuid', 'exists:authors,id'],
             'publisher_id' => ['nullable', 'uuid', 'exists:publishers,id'],
             'publication_year' => ['nullable', 'integer', 'min:1000', 'max:'.(now()->year + 1)],
-            'genre' => ['nullable', 'string', 'max:100'],
+            'genre_id' => ['nullable', 'uuid', 'exists:genres,id'],
         ];
     }
 }

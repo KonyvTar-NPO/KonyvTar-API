@@ -133,6 +133,7 @@ class BorrowingService
 
             BookCopy::whereKey($borrowing->inventory_code)->update([
                 'book_status' => BookStatus::Unavailable->value,
+                'sync_version' => DB::raw('sync_version + 1'),
             ]);
 
             $this->notifications->failPendingNotifications($borrowing);
@@ -165,7 +166,10 @@ class BorrowingService
         return Borrowing::query()
             ->where('status', BorrowingStatus::Active->value)
             ->whereDate('due_date', '<', today())
-            ->update(['status' => BorrowingStatus::Overdue->value]);
+            ->update([
+                'status' => BorrowingStatus::Overdue->value,
+                'sync_version' => DB::raw('sync_version + 1'),
+            ]);
     }
 
     private function resolveReader(?string $userId, User $actor): User

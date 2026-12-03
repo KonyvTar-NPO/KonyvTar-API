@@ -18,7 +18,7 @@ http:
         "author_id": "{{createdAuthorId}}",
         "publisher_id": "{{createdPublisherId}}",
         "publication_year": 2024,
-        "genre": "Teszt regény"
+        "genre_id": "{{genreId}}"
       }
 
 runtime:

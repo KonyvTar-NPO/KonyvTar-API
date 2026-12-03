@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             NotificationDictionarySeeder::class,
             UserSeeder::class,
             LibrarySeeder::class,
+            GenreSeeder::class,
             CatalogSeeder::class,
             BookCopySeeder::class,
             BorrowingSeeder::class,

@@ -48,6 +48,11 @@ class CatalogSeeder extends Seeder
             ['A kis herceg',             'Antoine de Saint-Exupéry', 'Európa Kiadó', 2018, 'Mesés regény', '978963100013'],
         ];
 
+        $genres = [];
+        foreach (DB::table('genres')->get(['id', 'name']) as $genre) {
+            $genres[base64_encode($genre->name)] = $genre->id;
+        }
+
         foreach ($books as [$title, $author, $publisher, $year, $genre, $prefix]) {
             $isbn = $this->isbn13($prefix);
 
@@ -57,7 +62,7 @@ class CatalogSeeder extends Seeder
                 'author_id' => $authors[$author],
                 'publisher_id' => $publishers[$publisher],
                 'publication_year' => $year,
-                'genre' => $genre,
+                'genre_id' => $genres[base64_encode($genre)],
                 'created_at' => now(),
             ]);
 
