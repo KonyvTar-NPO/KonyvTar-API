@@ -1,0 +1,27 @@
+info:
+  name: 08 - Filter Notifications By Type And Channel
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications?type=overdue&channel=email&per_page=50"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("filters notifications by type and channel", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((notification) => {
+            expect(notification.type).to.equal("overdue");
+            expect(notification.channel).to.equal("email");
+          });
+        });
+
+settings:
+  encodeUrl: true

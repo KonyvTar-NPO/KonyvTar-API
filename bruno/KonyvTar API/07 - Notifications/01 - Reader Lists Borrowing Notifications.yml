@@ -1,0 +1,46 @@
+info:
+  name: 01 - Reader Lists Borrowing Notifications
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications?borrowing_id={{borrowingId}}&per_page=100"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const items = res.body.data || [];
+        const confirmation = items.find((notification) => notification.type === "return_confirmed");
+        bru.setVar("notificationId", confirmation ? confirmation.id : items[0]?.id);
+        bru.setVar("notificationCount", items.length);
+    - type: tests
+      code: |-
+        test("returns the notifications belonging to the borrowing", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").with.lengthOf(3);
+        });
+
+        test("contains two failed reminders and a pending confirmation", function() {
+          const types = res.body.data.map((notification) => notification.type).sort();
+          expect(types).to.deep.equal(["overdue", "reminder", "return_confirmed"]);
+
+          const pending = res.body.data.filter((notification) => notification.status === "pending");
+          const failed = res.body.data.filter((notification) => notification.status === "failed");
+          expect(pending).to.have.lengthOf(1);
+          expect(failed).to.have.lengthOf(2);
+          expect(pending[0].type).to.equal("return_confirmed");
+        });
+
+        test("renders the message from the dictionary", function() {
+          const confirmation = res.body.data.find((notification) => notification.type === "return_confirmed");
+          expect(confirmation.message).to.include(bru.getVar("bookTitle"));
+          expect(bru.getVar("notificationId")).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true

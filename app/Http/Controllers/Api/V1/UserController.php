@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
@@ -23,7 +22,7 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $query = User::query()->withCount('borrowings');
+        $query = User::query()->with(['memberships.library'])->withCount('borrowings');
 
         $query->when($request->filled('search'), function (Builder $query) use ($request): void {
             $search = '%'.(string) $request->string('search').'%';
@@ -34,7 +33,7 @@ class UserController extends Controller
             });
         });
 
-        $query->when($request->filled('role'), fn (Builder $query) => $query->where('role', (string) $request->string('role')));
+        $query->when($request->filled('role'), fn (Builder $query) => $query->whereHas('memberships', fn (Builder $memberships) => $memberships->where('role', (string) $request->string('role'))));
         $query->when($request->filled('status'), fn (Builder $query) => $query->where('status', (string) $request->string('status')));
 
         return UserResource::collection(
@@ -54,7 +53,6 @@ class UserController extends Controller
             'email' => $data['email'],
             'phone_number' => $data['phone_number'] ?? null,
             'password_hash' => Hash::make($data['password']),
-            'role' => $data['role'] ?? UserRole::User,
             'status' => $data['status'] ?? UserStatus::Active,
             'gdpr_accepted' => $data['gdpr_accepted'] ?? false,
             'gdpr_accepted_at' => ($data['gdpr_accepted'] ?? false) ? now() : null,
@@ -82,8 +80,8 @@ class UserController extends Controller
         $data = $request->validated();
         $actor = $request->user();
 
-        if (! $actor->isAdmin() && (array_key_exists('role', $data) || array_key_exists('status', $data))) {
-            abort(403, 'Only administrators may change roles or statuses.');
+        if (! $actor->isAdmin() && array_key_exists('status', $data)) {
+            abort(403, 'Only administrators may change account statuses.');
         }
 
         if (isset($data['password'])) {

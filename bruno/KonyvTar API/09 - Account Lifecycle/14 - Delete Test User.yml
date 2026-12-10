@@ -1,0 +1,22 @@
+info:
+  name: 14 - Delete Test User
+  type: http
+  seq: 14
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/users/{{newUserId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("removes the disposable reader", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

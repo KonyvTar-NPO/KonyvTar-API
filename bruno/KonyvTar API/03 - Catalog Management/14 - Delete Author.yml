@@ -1,0 +1,22 @@
+info:
+  name: 14 - Delete Author
+  type: http
+  seq: 14
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/authors/{{createdAuthorId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes an author", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

@@ -16,16 +16,16 @@ class UserSeeder extends Seeder
         $now = now();
 
         $users = [
-            // [keresztnév, vezetéknév, e-mail, szerepkör, státusz, telefon]
-            ['Admin',   'Rendszergazda', 'admin@konyvtar.test',       'admin',     'active',    null],
-            ['Katalin', 'Szabó',         'konyvtaros1@konyvtar.test', 'librarian', 'active',    '+36301234567'],
-            ['Péter',   'Horváth',       'konyvtaros2@konyvtar.test', 'librarian', 'active',    null],
-            ['Anna',    'Nagy',          'olvaso1@konyvtar.test',     'user',      'active',    '+36201111111'],
-            ['Bence',   'Kovács',        'olvaso2@konyvtar.test',     'user',      'active',    null],
-            ['Csilla',  'Tóth',          'olvaso3@konyvtar.test',     'user',      'active',    '+36202222222'],
-            ['Dávid',   'Varga',         'olvaso4@konyvtar.test',     'user',      'suspended', null], // lejárt kölcsönzés miatt
-            ['Eszter',  'Kiss',          'olvaso5@konyvtar.test',     'user',      'active',    null],
-            ['Fruzsina', 'Molnár',       'olvaso6@konyvtar.test',     'user',      'pending',   null], // e-mail még nincs hitelesítve
+            // [keresztnév, vezetéknév, e-mail, státusz, telefon]
+            ['Admin',   'Rendszergazda', 'admin@konyvtar.test',       'active',    null],
+            ['Katalin', 'Szabó',         'konyvtaros1@konyvtar.test', 'active',    '+36301234567'],
+            ['Péter',   'Horváth',       'konyvtaros2@konyvtar.test', 'active',    null],
+            ['Anna',    'Nagy',          'olvaso1@konyvtar.test',     'active',    '+36201111111'],
+            ['Bence',   'Kovács',        'olvaso2@konyvtar.test',     'active',    null],
+            ['Csilla',  'Tóth',          'olvaso3@konyvtar.test',     'active',    '+36202222222'],
+            ['Dávid',   'Varga',         'olvaso4@konyvtar.test',     'suspended', null],
+            ['Eszter',  'Kiss',          'olvaso5@konyvtar.test',     'active',    null],
+            ['Fruzsina', 'Molnár',       'olvaso6@konyvtar.test',     'pending',   null],
         ];
 
         $rows = array_map(fn ($u) => [
@@ -33,10 +33,9 @@ class UserSeeder extends Seeder
             'first_name' => $u[0],
             'last_name' => $u[1],
             'email' => $u[2],
-            'phone_number' => $u[5],
+            'phone_number' => $u[4],
             'password_hash' => $passwordHash,
-            'role' => $u[3],
-            'status' => $u[4],
+            'status' => $u[3],
             'gdpr_accepted' => true,
             'gdpr_accepted_at' => $now,
             'created_at' => $now,

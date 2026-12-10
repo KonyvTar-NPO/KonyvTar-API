@@ -1,0 +1,31 @@
+info:
+  name: 02 - Reader Lists Own Notifications
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications/own?per_page=100"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns only notifications for the reader's borrowings", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((notification) => {
+            expect(notification.borrowing.user_id).to.equal(bru.getVar("readerId"));
+          });
+        });
+
+        test("includes the borrowing under test", function() {
+          const ids = res.body.data.map((notification) => notification.borrowing_id);
+          expect(ids).to.include(bru.getVar("borrowingId"));
+        });
+
+settings:
+  encodeUrl: true

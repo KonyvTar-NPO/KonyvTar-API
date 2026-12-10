@@ -1,0 +1,28 @@
+info:
+  name: 07 - Librarian Suspends Membership
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/memberships/{{membershipId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "role": "librarian"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("prevents a librarian from assigning staff roles", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

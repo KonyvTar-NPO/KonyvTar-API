@@ -18,6 +18,7 @@ class BookCopyResource extends JsonResource
             'library_id' => $this->library_id,
             'book_condition' => $this->book_condition?->value,
             'book_status' => $this->book_status?->value,
+            'sync_version' => $this->sync_version,
             'book' => new BookResource($this->whenLoaded('book')),
             'library' => new LibraryResource($this->whenLoaded('library')),
             'active_borrowing' => new BorrowingResource($this->whenLoaded('activeBorrowing')),

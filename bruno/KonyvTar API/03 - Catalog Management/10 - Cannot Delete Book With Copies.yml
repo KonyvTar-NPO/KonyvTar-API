@@ -1,0 +1,23 @@
+info:
+  name: 10 - Cannot Delete Book With Copies
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/books/{{createdBookIsbn}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("protects books that still have copies", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property("book");
+        });
+
+settings:
+  encodeUrl: true

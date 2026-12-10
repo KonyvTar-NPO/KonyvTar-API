@@ -1,0 +1,22 @@
+info:
+  name: 09 - Delete Created Library
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/libraries/{{createdLibraryId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes an empty library", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

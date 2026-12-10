@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\BookController;
 use App\Http\Controllers\Api\V1\BookCopyController;
 use App\Http\Controllers\Api\V1\BorrowingController;
+use App\Http\Controllers\Api\V1\GenreController;
 use App\Http\Controllers\Api\V1\LibraryController;
 use App\Http\Controllers\Api\V1\LibraryMembershipController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\V1\OtpLoginController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PublisherController;
+use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +41,6 @@ Route::prefix('v1')->group(function (): void {
     |--------------------------------------------------------------------------
     */
     Route::get('libraries', [LibraryController::class, 'index']);
-    Route::get('libraries/by-qr/{qrCodeToken}', [LibraryController::class, 'showByQrCode']);
     Route::get('libraries/{library}', [LibraryController::class, 'show']);
 
     Route::get('authors', [AuthorController::class, 'index']);
@@ -47,6 +48,8 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('publishers', [PublisherController::class, 'index']);
     Route::get('publishers/{publisher}', [PublisherController::class, 'show']);
+
+    Route::get('genres', [GenreController::class, 'index']);
 
     Route::get('books', [BookController::class, 'index']);
     Route::get('books/{book}', [BookController::class, 'show']);
@@ -63,9 +66,13 @@ Route::prefix('v1')->group(function (): void {
     |--------------------------------------------------------------------------
     */
     Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
+        Route::post('sync', SyncController::class);
+        Route::post('sync/commands', SyncController::class);
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::post('auth/logout-all', [AuthController::class, 'logoutAll']);
+        Route::get('auth/sessions', [AuthController::class, 'sessions']);
+        Route::delete('auth/sessions/{session}', [AuthController::class, 'revokeSession']);
 
         Route::patch('profile', [ProfileController::class, 'update']);
         Route::put('profile/password', [ProfileController::class, 'changePassword']);
@@ -142,7 +149,6 @@ Route::prefix('v1')->group(function (): void {
         */
         Route::put('libraries/{library}', [LibraryController::class, 'update']);
         Route::patch('libraries/{library}', [LibraryController::class, 'update']);
-        Route::post('libraries/{library}/qr-code', [LibraryController::class, 'regenerateQrCode']);
 
         /*
         |----------------------------------------------------------------------

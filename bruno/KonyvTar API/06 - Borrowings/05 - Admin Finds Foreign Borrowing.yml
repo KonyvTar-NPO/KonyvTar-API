@@ -1,0 +1,28 @@
+info:
+  name: 05 - Admin Finds Foreign Borrowing
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings?status=overdue&per_page=1"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("foreignBorrowingId", res.body.data[0].id);
+    - type: tests
+      code: |-
+        test("finds a seeded overdue borrowing", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          expect(res.body.data[0].status).to.equal("overdue");
+          expect(res.body.data[0].user_id).to.not.equal(bru.getVar("readerId"));
+        });
+
+settings:
+  encodeUrl: true

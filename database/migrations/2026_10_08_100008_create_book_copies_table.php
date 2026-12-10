@@ -15,7 +15,7 @@ return new class extends Migration
             // Leltári szám: az ERD szerint ez a példány azonosítója (rendszerszinten egyedi!)
             $table->string('inventory_code', 50)->primary();
             $table->string('isbn', 20);
-            $table->foreignUuid('library_id')->constrained('libraries')->cascadeOnUpdate()->restrictOnDelete();
+            $table->foreignId('library_id')->constrained('libraries')->cascadeOnUpdate()->restrictOnDelete();
             $table->enum('book_condition', ['good', 'damaged', 'unusable'])->default('good');
             $table->enum('book_status', ['available', 'borrowed', 'unavailable'])->default('available');
 

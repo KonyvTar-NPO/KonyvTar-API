@@ -20,7 +20,7 @@ class BookController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Book::query()
-            ->with(['author', 'publisher'])
+            ->with(['author', 'publisher', 'genres'])
             ->withCount(['copies', 'availableCopies']);
 
         $query->when($request->filled('search'), function (Builder $query) use ($request): void {
@@ -31,9 +31,9 @@ class BookController extends Controller
             });
         });
 
-        $query->when($request->filled('author_id'), fn (Builder $query) => $query->where('author_id', (string) $request->string('author_id')));
+        $query->when($request->filled('author_id'), fn (Builder $query) => $query->whereHas('authors', fn (Builder $authors) => $authors->whereKey($request->integer('author_id'))));
         $query->when($request->filled('publisher_id'), fn (Builder $query) => $query->where('publisher_id', (string) $request->string('publisher_id')));
-        $query->when($request->filled('genre'), fn (Builder $query) => $query->where('genre', (string) $request->string('genre')));
+        $query->when($request->filled('genre_id'), fn (Builder $query) => $query->whereHas('genres', fn (Builder $genres) => $genres->whereKey($request->integer('genre_id'))));
         $query->when($request->filled('publication_year'), fn (Builder $query) => $query->where('publication_year', $request->integer('publication_year')));
 
         $query->when($request->filled('available_library_id'), function (Builder $query) use ($request): void {
@@ -59,30 +59,33 @@ class BookController extends Controller
 
         $data = $request->validated();
         $authorIds = $data['author_ids'] ?? [];
+        $genreIds = $data['genre_ids'] ?? (isset($data['genre_id']) ? [$data['genre_id']] : []);
 
         if ($authorIds === [] && isset($data['author_id'])) {
             $authorIds = [$data['author_id']];
         }
 
-        if (! isset($data['author_id']) && $authorIds !== []) {
+        if ($authorIds !== []) {
             $data['author_id'] = $authorIds[0];
         }
 
         unset($data['author_ids']);
+        unset($data['genre_id'], $data['genre_ids']);
 
         $book = Book::create($data);
         $book->authors()->sync($authorIds);
+        $book->genres()->sync($genreIds);
 
         return response()->json([
             'message' => 'Book created.',
-            'data' => new BookResource($book->load(['author', 'publisher', 'authors'])->loadCount(['copies', 'availableCopies'])),
+            'data' => new BookResource($book->load(['author', 'publisher', 'genres', 'authors'])->loadCount(['copies', 'availableCopies'])),
         ], 201);
     }
 
     public function show(Book $book): BookResource
     {
         return new BookResource(
-            $book->load(['author', 'publisher', 'authors', 'copies.library'])
+            $book->load(['author', 'publisher', 'genres', 'authors', 'copies.library'])
                 ->loadCount(['copies', 'availableCopies']),
         );
     }
@@ -93,8 +96,13 @@ class BookController extends Controller
 
         $data = $request->validated();
         $authorIds = $data['author_ids'] ?? null;
+        $genreIds = $data['genre_ids'] ?? (array_key_exists('genre_id', $data) ? [$data['genre_id']] : null);
 
         unset($data['author_ids']);
+        unset($data['genre_id'], $data['genre_ids']);
+        if ($authorIds !== null) {
+            $data['author_id'] = $authorIds[0] ?? null;
+        }
 
         $book->update($data);
 
@@ -103,9 +111,12 @@ class BookController extends Controller
         } elseif (isset($data['author_id'])) {
             $book->authors()->syncWithoutDetaching([$data['author_id']]);
         }
+        if ($genreIds !== null) {
+            $book->genres()->sync($genreIds);
+        }
 
         return new BookResource(
-            $book->fresh()->load(['author', 'publisher', 'authors'])->loadCount(['copies', 'availableCopies']),
+            $book->fresh()->load(['author', 'publisher', 'genres', 'authors'])->loadCount(['copies', 'availableCopies']),
         );
     }
 

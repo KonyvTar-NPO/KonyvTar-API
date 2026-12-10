@@ -1,0 +1,31 @@
+info:
+  name: 08 - Librarian Updates Due Date
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/borrowings/{{borrowingId}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "due_date": "{{futureDueDate}}",
+        "notify_by_email": true
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("allows the managing librarian to extend the loan", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.due_date).to.equal(bru.getVar("futureDueDate"));
+          expect(res.body.data.notify_by_email).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true

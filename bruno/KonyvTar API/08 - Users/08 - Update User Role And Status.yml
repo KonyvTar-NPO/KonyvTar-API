@@ -1,0 +1,33 @@
+info:
+  name: 08 - Update User Role And Status
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/users/{{managedUserId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Bruno",
+        "last_name": "Managed Updated",
+        "status": "suspended"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates account status and profile data", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("managedUserId"));
+          expect(res.body.data.last_name).to.equal("Managed Updated");
+          expect(res.body.data.status).to.equal("suspended");
+        });
+
+settings:
+  encodeUrl: true

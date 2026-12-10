@@ -1,0 +1,22 @@
+info:
+  name: 04 - Delete Test Copy
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/book-copies/{{testCopyCode}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("removes the disposable copy", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

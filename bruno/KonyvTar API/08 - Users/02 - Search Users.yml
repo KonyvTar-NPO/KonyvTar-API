@@ -1,0 +1,29 @@
+info:
+  name: 02 - Search Users
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users?search=olvaso1&role=user&status=active&per_page=20"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("filters users by search, role and status", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((user) => {
+            expect(user.memberships.every((membership) => membership.role === "user")).to.equal(true);
+            expect(user.status).to.equal("active");
+          });
+          const ids = res.body.data.map((user) => user.id);
+          expect(ids).to.include(bru.getVar("readerId"));
+        });
+
+settings:
+  encodeUrl: true

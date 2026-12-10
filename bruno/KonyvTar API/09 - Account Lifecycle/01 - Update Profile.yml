@@ -1,0 +1,35 @@
+info:
+  name: 01 - Update Profile
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/profile"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Bruno",
+        "last_name": "Updated",
+        "phone_number": "+36309998877"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates the authenticated profile", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("newUserId"));
+          expect(res.body.data.first_name).to.equal("Bruno");
+          expect(res.body.data.last_name).to.equal("Updated");
+          expect(res.body.data.full_name).to.equal("Bruno Updated");
+          expect(res.body.data.phone_number).to.equal("+36309998877");
+        });
+
+settings:
+  encodeUrl: true

@@ -19,7 +19,7 @@ class EnsureRole
             abort(401, 'Unauthenticated.');
         }
 
-        if (! in_array($user->role->value, $roles, true)) {
+        if (! $user->memberships()->whereIn('role', $roles)->exists()) {
             abort(403, 'You do not have permission to perform this action.');
         }
 

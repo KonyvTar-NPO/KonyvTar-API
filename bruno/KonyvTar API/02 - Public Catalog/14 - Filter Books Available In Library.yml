@@ -1,0 +1,23 @@
+info:
+  name: 14 - Filter Books Available In Library
+  type: http
+  seq: 14
+
+http:
+  method: GET
+  url: "{{baseUrl}}/books?available_library_id={{libraryId}}&per_page=50"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns books with available copies in the library", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((book) => {
+            expect(book.copies_count).to.be.at.least(1);
+          });
+        });
+
+settings:
+  encodeUrl: true

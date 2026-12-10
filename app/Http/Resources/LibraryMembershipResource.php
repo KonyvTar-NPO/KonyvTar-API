@@ -16,7 +16,7 @@ class LibraryMembershipResource extends JsonResource
             'id' => $this->id,
             'user_id' => $this->user_id,
             'library_id' => $this->library_id,
-            'status' => $this->status?->value,
+            'role' => $this->role?->value,
             'created_at' => $this->created_at?->toIso8601String(),
             'user' => new UserResource($this->whenLoaded('user')),
             'library' => new LibraryResource($this->whenLoaded('library')),

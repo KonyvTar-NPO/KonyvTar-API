@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\MembershipStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMembershipRequest;
 use App\Http\Requests\UpdateMembershipRequest;
@@ -26,15 +26,15 @@ class LibraryMembershipController extends Controller
 
         $query = LibraryMembership::query()->with(['user', 'library']);
 
-        if ($actor->isLibrarian()) {
+        if ($actor->isStaff()) {
             $query->whereIn('library_id', $actor->managedLibraries()->pluck('id'));
-        } elseif (! $actor->isAdmin()) {
+        } else {
             $query->where('user_id', $actor->id);
         }
 
         $query->when($request->filled('user_id'), fn (Builder $query) => $query->where('user_id', (string) $request->string('user_id')));
         $query->when($request->filled('library_id'), fn (Builder $query) => $query->where('library_id', (string) $request->string('library_id')));
-        $query->when($request->filled('status'), fn (Builder $query) => $query->where('status', (string) $request->string('status')));
+        $query->when($request->filled('role'), fn (Builder $query) => $query->where('role', (string) $request->string('role')));
 
         return LibraryMembershipResource::collection(
             $query->latest('created_at')->paginate($this->perPage($request))->withQueryString(),
@@ -53,8 +53,7 @@ class LibraryMembershipController extends Controller
             ? User::findOrFail($data['user_id'])
             : $actor;
 
-        $canManage = $actor->isAdmin()
-            || ($actor->isLibrarian() && $actor->managesLibrary($library->id));
+        $canManage = $actor->managesLibrary($library->id);
 
         if ($target->id !== $actor->id && ! $canManage) {
             abort(403, 'You may only create a membership for yourself.');
@@ -69,7 +68,9 @@ class LibraryMembershipController extends Controller
         $membership = LibraryMembership::create([
             'user_id' => $target->id,
             'library_id' => $library->id,
-            'status' => $canManage ? ($data['status'] ?? MembershipStatus::Active) : MembershipStatus::Active,
+            'role' => $actor->hasRoleInLibrary($library->id, UserRole::Admin)
+                ? ($data['role'] ?? UserRole::User)
+                : UserRole::User,
         ]);
 
         return response()->json([
@@ -89,7 +90,11 @@ class LibraryMembershipController extends Controller
     {
         $this->authorize('update', $membership);
 
-        $membership->update($request->validated());
+        $role = UserRole::from($request->validated('role'));
+        if ($role !== UserRole::User && ! $request->user()->hasRoleInLibrary($membership->library_id, UserRole::Admin)) {
+            abort(403, 'Only library administrators may assign staff roles.');
+        }
+        $membership->update(['role' => $role]);
 
         return new LibraryMembershipResource($membership->fresh(['user', 'library']));
     }

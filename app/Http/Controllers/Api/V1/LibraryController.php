@@ -12,14 +12,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 
 class LibraryController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Library::query()
-            ->with('adminUser')
             ->withCount(['memberships', 'bookCopies', 'borrowings']);
 
         $query->when($request->filled('search'), function (Builder $query) use ($request): void {
@@ -40,8 +38,6 @@ class LibraryController extends Controller
         $this->authorize('create', Library::class);
 
         $data = $request->validated();
-        $data['qr_code_token'] ??= Str::random(48);
-
         $library = Library::create($data);
 
         return response()->json([
@@ -52,17 +48,7 @@ class LibraryController extends Controller
 
     public function show(Request $request, Library $library): LibraryResource
     {
-        $library->load('adminUser')->loadCount(['memberships', 'bookCopies', 'borrowings']);
-
-        return new LibraryResource($library);
-    }
-
-    public function showByQrCode(string $qrCodeToken): LibraryResource
-    {
-        $library = Library::where('qr_code_token', $qrCodeToken)
-            ->with('adminUser')
-            ->withCount(['memberships', 'bookCopies', 'borrowings'])
-            ->firstOrFail();
+        $library->loadCount(['memberships', 'bookCopies', 'borrowings']);
 
         return new LibraryResource($library);
     }
@@ -89,14 +75,5 @@ class LibraryController extends Controller
         $library->delete();
 
         return response()->noContent();
-    }
-
-    public function regenerateQrCode(Library $library): LibraryResource
-    {
-        $this->authorize('update', $library);
-
-        $library->update(['qr_code_token' => Str::random(48)]);
-
-        return new LibraryResource($library->fresh()->loadCount(['memberships', 'bookCopies', 'borrowings']));
     }
 }

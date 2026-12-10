@@ -14,7 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\NewAccessToken;
 
 #[Fillable([
     'first_name',
@@ -22,7 +26,6 @@ use Laravel\Sanctum\HasApiTokens;
     'email',
     'phone_number',
     'password_hash',
-    'role',
     'status',
     'gdpr_accepted',
     'gdpr_accepted_at',
@@ -41,7 +44,6 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'role' => UserRole::class,
             'status' => UserStatus::class,
             'gdpr_accepted' => 'boolean',
             'gdpr_accepted_at' => 'datetime',
@@ -61,30 +63,57 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin;
+        return $this->memberships()->where('role', UserRole::Admin->value)->exists();
     }
 
     public function isLibrarian(): bool
     {
-        return $this->role === UserRole::Librarian;
+        return $this->memberships()->where('role', UserRole::Librarian->value)->exists();
     }
 
     public function isStaff(): bool
     {
-        return $this->role?->isStaff() ?? false;
+        return $this->memberships()->whereIn('role', [UserRole::Admin->value, UserRole::Librarian->value])->exists();
     }
 
-    public function managesLibrary(string $libraryId): bool
+    public function hasRoleInLibrary(int|string $libraryId, UserRole ...$roles): bool
     {
-        return $this->managedLibraries()->whereKey($libraryId)->exists();
+        return $this->memberships()->where('library_id', $libraryId)
+            ->whereIn('role', array_map(static fn (UserRole $role): string => $role->value, $roles))
+            ->exists();
+    }
+
+    public function managesLibrary(int|string $libraryId): bool
+    {
+        return $this->hasRoleInLibrary($libraryId, UserRole::Admin, UserRole::Librarian);
+    }
+
+    public function createApiSessionToken(Request $request, string $name = 'api', bool $rememberMe = false): NewAccessToken
+    {
+        $expiresAt = now()->addMinutes($rememberMe ? 43_200 : (int) config('session.lifetime', 120));
+
+        return DB::transaction(function () use ($request, $name, $rememberMe, $expiresAt): NewAccessToken {
+            $accessToken = $this->createToken($name, ['*'], $expiresAt);
+            ApiSession::create([
+                'token' => (string) $accessToken->accessToken->getKey(),
+                'user_id' => $this->getKey(),
+                'ip_address' => $request->ip(),
+                'user_agent' => Str::limit((string) $request->userAgent(), 500, ''),
+                'remember_me' => $rememberMe,
+                'expires_at' => $expiresAt,
+                'created_at' => now(),
+            ]);
+
+            return $accessToken;
+        });
     }
 
     /**
-     * @return HasMany<Library, $this>
+     * @return BelongsToMany<Library, $this>
      */
-    public function managedLibraries(): HasMany
+    public function managedLibraries(): BelongsToMany
     {
-        return $this->hasMany(Library::class, 'admin_user_id');
+        return $this->libraries()->wherePivotIn('role', [UserRole::Admin->value, UserRole::Librarian->value]);
     }
 
     /**
@@ -96,12 +125,20 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<ApiSession, $this>
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(ApiSession::class, 'user_id');
+    }
+
+    /**
      * @return BelongsToMany<Library, $this>
      */
     public function libraries(): BelongsToMany
     {
         return $this->belongsToMany(Library::class, 'library_memberships')
-            ->withPivot(['id', 'status', 'created_at']);
+            ->withPivot(['id', 'role', 'created_at']);
     }
 
     /**

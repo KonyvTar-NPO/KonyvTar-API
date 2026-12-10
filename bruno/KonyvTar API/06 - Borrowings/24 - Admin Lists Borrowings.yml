@@ -1,0 +1,25 @@
+info:
+  name: 24 - Admin Lists Borrowings
+  type: http
+  seq: 24
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings?per_page=5"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the global borrowing list", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").with.lengthOf(5);
+          expect(res.body.meta.per_page).to.equal(5);
+          expect(res.body.data[0]).to.have.property("notifications_count");
+        });
+
+settings:
+  encodeUrl: true

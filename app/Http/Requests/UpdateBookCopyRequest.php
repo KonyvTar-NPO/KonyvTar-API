@@ -28,7 +28,7 @@ class UpdateBookCopyRequest extends FormRequest
                 Rule::unique('book_copies', 'inventory_code')->ignore($this->route('copy')),
             ],
             'isbn' => ['sometimes', 'required', 'string', 'max:20', 'exists:books,isbn'],
-            'library_id' => ['sometimes', 'required', 'uuid', 'exists:libraries,id'],
+            'library_id' => ['sometimes', 'required', 'integer', 'exists:libraries,id'],
             'book_condition' => ['sometimes', 'required', Rule::enum(BookCondition::class)],
             'book_status' => ['sometimes', 'required', Rule::enum(BookStatus::class)],
         ];

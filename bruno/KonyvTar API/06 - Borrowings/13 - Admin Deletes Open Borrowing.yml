@@ -1,0 +1,22 @@
+info:
+  name: 13 - Admin Deletes Open Borrowing
+  type: http
+  seq: 13
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/borrowings/{{staffBorrowingId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes a borrowing and releases the copy", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\MembershipStatus;
+use App\Enums\UserRole;
 use App\Models\Library;
 use App\Models\LibraryMembership;
 use App\Models\User;
@@ -21,14 +21,7 @@ class LibraryMembershipFactory extends Factory
         return [
             'user_id' => User::factory(),
             'library_id' => Library::factory(),
-            'status' => MembershipStatus::Active,
+            'role' => UserRole::User,
         ];
-    }
-
-    public function suspended(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'status' => MembershipStatus::Suspended,
-        ]);
     }
 }

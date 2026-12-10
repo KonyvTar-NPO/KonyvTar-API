@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookCopy;
+use App\Models\Genre;
 use App\Models\Library;
 use App\Models\Publisher;
 use App\Models\User;
@@ -58,15 +59,18 @@ class BookApiTest extends TestCase
         Sanctum::actingAs(User::factory()->librarian()->create());
 
         $publisher = Publisher::factory()->create();
+        $genre = Genre::factory()->create(['genre' => 'Regény']);
 
         $created = $this->postJson('/api/v1/books', [
             'isbn' => '9789631000019',
             'title' => 'Új könyv',
             'publisher_id' => $publisher->id,
             'publication_year' => 2024,
-            'genre' => 'Regény',
+            'genre_id' => $genre->id,
         ])->assertCreated()
-            ->assertJsonPath('data.title', 'Új könyv');
+            ->assertJsonPath('data.title', 'Új könyv')
+            ->assertJsonPath('data.genre_id', $genre->id)
+            ->assertJsonPath('data.genre.genre', 'Regény');
 
         $this->assertDatabaseHas('books', ['isbn' => '9789631000019']);
 
@@ -108,11 +112,11 @@ class BookApiTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_libraries_can_be_looked_up_by_qr_code(): void
+    public function test_libraries_can_be_loaded_by_id(): void
     {
         $library = Library::factory()->create();
 
-        $this->getJson('/api/v1/libraries/by-qr/'.$library->qr_code_token)
+        $this->getJson('/api/v1/libraries/'.$library->id)
             ->assertOk()
             ->assertJsonPath('data.id', $library->id);
     }

@@ -1,0 +1,28 @@
+info:
+  name: 04 - Reader Lists Own Borrowings
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings?per_page=100"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("scopes the index to the reader's own borrowings", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((borrowing) => {
+            expect(borrowing.user_id).to.equal(bru.getVar("readerId"));
+          });
+          const ids = res.body.data.map((borrowing) => borrowing.id);
+          expect(ids).to.include(bru.getVar("borrowingId"));
+        });
+
+settings:
+  encodeUrl: true

@@ -12,11 +12,10 @@ return new class extends Migration
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_hu_0900_ai_ci';
 
-            $table->uuid('id')->primary();
+            $table->id();
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnUpdate()->cascadeOnDelete();
-            $table->foreignUuid('library_id')->constrained('libraries')->cascadeOnUpdate()->cascadeOnDelete();
-            // Tagságonkénti státusz (projektleírás: egy könyvtárban felfüggeszthető, a másikban aktív marad)
-            $table->enum('status', ['active', 'suspended'])->default('active');
+            $table->foreignId('library_id')->constrained('libraries')->cascadeOnUpdate()->cascadeOnDelete();
+            $table->enum('role', ['user', 'librarian', 'admin'])->default('user');
             $table->timestamp('created_at')->useCurrent();
 
             $table->unique(['user_id', 'library_id']);

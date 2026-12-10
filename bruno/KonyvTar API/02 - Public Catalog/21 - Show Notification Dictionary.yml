@@ -1,0 +1,22 @@
+info:
+  name: 21 - Show Notification Dictionary
+  type: http
+  seq: 21
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notification-dictionaries/reminder"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a notification template by type", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.type).to.equal("reminder");
+          expect(res.body.data.message).to.be.a("string").and.not.empty;
+          expect(res.body.data).to.have.property("notifications_count");
+        });
+
+settings:
+  encodeUrl: true

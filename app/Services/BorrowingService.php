@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Enums\BookStatus;
 use App\Enums\BorrowingStatus;
-use App\Enums\MembershipStatus;
-use App\Enums\UserRole;
 use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\LibraryMembership;
@@ -133,6 +131,7 @@ class BorrowingService
 
             BookCopy::whereKey($borrowing->inventory_code)->update([
                 'book_status' => BookStatus::Unavailable->value,
+                'sync_version' => DB::raw('sync_version + 1'),
             ]);
 
             $this->notifications->failPendingNotifications($borrowing);
@@ -165,12 +164,15 @@ class BorrowingService
         return Borrowing::query()
             ->where('status', BorrowingStatus::Active->value)
             ->whereDate('due_date', '<', today())
-            ->update(['status' => BorrowingStatus::Overdue->value]);
+            ->update([
+                'status' => BorrowingStatus::Overdue->value,
+                'sync_version' => DB::raw('sync_version + 1'),
+            ]);
     }
 
     private function resolveReader(?string $userId, User $actor): User
     {
-        if ($actor->role === UserRole::User) {
+        if (! $actor->isStaff()) {
             if ($userId !== null && $userId !== $actor->id) {
                 throw ValidationException::withMessages([
                     'user_id' => 'Readers may only borrow books for themselves.',
@@ -196,7 +198,6 @@ class BorrowingService
         $hasMembership = LibraryMembership::query()
             ->where('user_id', $reader->id)
             ->where('library_id', $copy->library_id)
-            ->where('status', MembershipStatus::Active->value)
             ->exists();
 
         if (! $hasMembership) {

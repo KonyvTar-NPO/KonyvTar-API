@@ -19,7 +19,6 @@ class UserResource extends JsonResource
             'full_name' => trim($this->first_name.' '.$this->last_name),
             'email' => $this->email,
             'phone_number' => $this->phone_number,
-            'role' => $this->role?->value,
             'status' => $this->status?->value,
             'gdpr_accepted' => (bool) $this->gdpr_accepted,
             'gdpr_accepted_at' => $this->gdpr_accepted_at?->toIso8601String(),

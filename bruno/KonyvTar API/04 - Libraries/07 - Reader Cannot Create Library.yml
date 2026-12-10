@@ -1,0 +1,28 @@
+info:
+  name: 07 - Reader Cannot Create Library
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/libraries"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Forbidden Library {{runId}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from creating libraries", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

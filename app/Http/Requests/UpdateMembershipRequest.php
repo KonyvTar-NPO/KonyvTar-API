@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\MembershipStatus;
+use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +19,7 @@ class UpdateMembershipRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', Rule::enum(MembershipStatus::class)],
+            'role' => ['required', Rule::enum(UserRole::class)],
         ];
     }
 }

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\BorrowingStatus;
-use App\Enums\MembershipStatus;
+use App\Enums\UserRole;
 use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\Library;
@@ -29,12 +29,12 @@ class MembershipApiTest extends TestCase
         ])->assertCreated()
             ->assertJsonPath('data.user_id', $reader->id)
             ->assertJsonPath('data.library_id', $library->id)
-            ->assertJsonPath('data.status', 'active');
+            ->assertJsonPath('data.role', 'user');
 
         $this->assertDatabaseHas('library_memberships', [
             'user_id' => $reader->id,
             'library_id' => $library->id,
-            'status' => 'active',
+            'role' => 'user',
         ]);
     }
 
@@ -70,35 +70,38 @@ class MembershipApiTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_a_librarian_can_manage_memberships_in_their_library(): void
+    public function test_a_librarian_cannot_assign_staff_roles(): void
     {
-        $librarian = User::factory()->librarian()->create();
-        $library = Library::factory()->withAdmin($librarian)->create();
+        $librarian = User::factory()->create();
+        $library = Library::factory()->create();
+        LibraryMembership::factory()->create([
+            'user_id' => $librarian->id,
+            'library_id' => $library->id,
+            'role' => UserRole::Librarian,
+        ]);
         $reader = User::factory()->create();
 
         $membership = LibraryMembership::factory()->create([
             'user_id' => $reader->id,
             'library_id' => $library->id,
-            'status' => MembershipStatus::Active,
         ]);
 
         Sanctum::actingAs($librarian);
 
         $this->patchJson('/api/v1/memberships/'.$membership->id, [
-            'status' => 'suspended',
-        ])->assertOk()
-            ->assertJsonPath('data.status', 'suspended');
-
-        $this->assertSame(
-            MembershipStatus::Suspended,
-            $membership->fresh()->status,
-        );
+            'role' => 'librarian',
+        ])->assertForbidden();
     }
 
     public function test_a_librarian_cannot_manage_memberships_in_another_library(): void
     {
-        $librarian = User::factory()->librarian()->create();
-        Library::factory()->withAdmin($librarian)->create();
+        $librarian = User::factory()->create();
+        $library = Library::factory()->create();
+        LibraryMembership::factory()->create([
+            'user_id' => $librarian->id,
+            'library_id' => $library->id,
+            'role' => UserRole::Librarian,
+        ]);
         $otherLibrary = Library::factory()->create();
 
         $membership = LibraryMembership::factory()->create([
@@ -108,7 +111,7 @@ class MembershipApiTest extends TestCase
         Sanctum::actingAs($librarian);
 
         $this->patchJson('/api/v1/memberships/'.$membership->id, [
-            'status' => 'suspended',
+            'role' => 'user',
         ])->assertForbidden();
     }
 

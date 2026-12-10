@@ -19,8 +19,6 @@ class StoreLibraryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
-            'admin_user_id' => ['nullable', 'uuid', 'exists:users,id'],
-            'qr_code_token' => ['nullable', 'string', 'max:255', 'unique:libraries,qr_code_token'],
         ];
     }
 }

@@ -1,0 +1,24 @@
+info:
+  name: 19 - Show Book Copy
+  type: http
+  seq: 19
+
+http:
+  method: GET
+  url: "{{baseUrl}}/book-copies/{{copyCode}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns a copy by inventory code", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.inventory_code).to.equal(bru.getVar("copyCode"));
+          expect(res.body.data.isbn).to.equal(bru.getVar("copyIsbn"));
+          expect(res.body.data.book).to.be.an("object");
+          expect(res.body.data.library).to.be.an("object");
+          expect(res.body.data.borrowings_count).to.be.a("number");
+        });
+
+settings:
+  encodeUrl: true

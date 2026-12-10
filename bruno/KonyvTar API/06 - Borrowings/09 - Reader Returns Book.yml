@@ -1,0 +1,38 @@
+info:
+  name: 09 - Reader Returns Book
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/borrowings/{{borrowingId}}/return"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "returned_at": "{{dateToday}}",
+        "book_condition": "good"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("closes the borrowing", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.status).to.equal("returned");
+          expect(res.body.data.returned_at).to.equal(bru.getVar("dateToday"));
+          expect(res.body.data.book_copy.book_status).to.equal("available");
+        });
+
+        test("fails pending reminders and queues a confirmation", function() {
+          expect(res.body.data.notifications_count).to.equal(3);
+          const types = res.body.data.notifications.map((notification) => notification.type).sort();
+          expect(types).to.deep.equal(["overdue", "reminder", "return_confirmed"]);
+        });
+
+settings:
+  encodeUrl: true

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_hu_0900_ai_ci';
 
-            // A token (ajánlott: hash-elve tárolni) az azonosító
+            // The Sanctum token ID is safe to store here; the bearer secret is not.
             $table->string('token')->primary();
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('ip_address', 45)->nullable();

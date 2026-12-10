@@ -81,6 +81,7 @@ class PasswordResetController extends Controller
 
         $user->update(['password_hash' => Hash::make($data['password'])]);
         $reset->update(['used' => true]);
+        $user->sessions()->delete();
         $user->tokens()->delete();
 
         return response()->json(['message' => 'Password has been reset.']);

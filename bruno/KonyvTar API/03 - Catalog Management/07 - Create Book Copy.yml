@@ -1,0 +1,39 @@
+info:
+  name: 07 - Create Book Copy
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/book-copies"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "inventory_code": "{{uniqueInventoryCode}}",
+        "isbn": "{{createdBookIsbn}}",
+        "library_id": "{{libraryId}}",
+        "book_condition": "good",
+        "book_status": "available"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("managedCopyCode", res.body.data.inventory_code);
+    - type: tests
+      code: |-
+        test("creates a copy in a managed library", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.message).to.equal("Book copy created.");
+          expect(res.body.data.inventory_code).to.equal(bru.getVar("uniqueInventoryCode"));
+          expect(res.body.data.library_id).to.equal(bru.getVar("libraryId"));
+          expect(res.body.data.book_status).to.equal("available");
+        });
+
+settings:
+  encodeUrl: true

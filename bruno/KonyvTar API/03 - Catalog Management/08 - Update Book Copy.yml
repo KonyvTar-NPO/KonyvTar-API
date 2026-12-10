@@ -1,0 +1,31 @@
+info:
+  name: 08 - Update Book Copy
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/book-copies/{{managedCopyCode}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "book_condition": "damaged",
+        "book_status": "unavailable"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates copy condition and status", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.book_condition).to.equal("damaged");
+          expect(res.body.data.book_status).to.equal("unavailable");
+        });
+
+settings:
+  encodeUrl: true

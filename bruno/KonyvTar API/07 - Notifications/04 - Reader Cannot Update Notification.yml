@@ -1,0 +1,28 @@
+info:
+  name: 04 - Reader Cannot Update Notification
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/notifications/{{notificationId}}"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "sent"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from changing notification status", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

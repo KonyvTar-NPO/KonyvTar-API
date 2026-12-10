@@ -14,6 +14,7 @@ class BorrowingResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'sync_version' => $this->sync_version,
             'inventory_code' => $this->inventory_code,
             'user_id' => $this->user_id,
             'library_id' => $this->library_id,

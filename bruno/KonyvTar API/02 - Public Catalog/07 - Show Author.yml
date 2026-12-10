@@ -1,0 +1,22 @@
+info:
+  name: 07 - Show Author
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/authors/{{authorId}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the author with books", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(bru.getVar("authorId"));
+          expect(res.body.data.name).to.equal(bru.getVar("authorName"));
+          expect(res.body.data.books).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true

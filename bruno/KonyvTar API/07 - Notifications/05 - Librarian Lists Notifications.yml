@@ -1,0 +1,26 @@
+info:
+  name: 05 - Librarian Lists Notifications
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/notifications?per_page=100"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("scopes notifications to managed libraries", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((notification) => {
+            expect(notification.borrowing.library_id).to.equal(bru.getVar("libraryId"));
+          });
+        });
+
+settings:
+  encodeUrl: true

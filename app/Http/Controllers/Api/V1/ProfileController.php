@@ -38,6 +38,9 @@ class ProfileController extends Controller
         $user->tokens()
             ->when($currentTokenId, fn ($query) => $query->whereKeyNot($currentTokenId))
             ->delete();
+        $user->sessions()
+            ->when($currentTokenId, fn ($query) => $query->where('token', '!=', (string) $currentTokenId))
+            ->delete();
 
         return response()->json(['message' => 'Password changed.']);
     }

@@ -1,0 +1,31 @@
+info:
+  name: 17 - Book Validation Errors
+  type: http
+  seq: 17
+
+http:
+  method: POST
+  url: "{{baseUrl}}/books"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "genre_id": "not-an-integer"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("validates required book fields", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property("isbn");
+          expect(res.body.errors).to.have.property("title");
+          expect(res.body.errors).to.have.property("genre_id");
+        });
+
+settings:
+  encodeUrl: true

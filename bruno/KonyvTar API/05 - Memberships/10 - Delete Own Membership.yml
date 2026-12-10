@@ -1,0 +1,22 @@
+info:
+  name: 10 - Delete Own Membership
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/memberships/{{membershipId}}"
+  auth:
+    type: bearer
+    token: "{{newUserToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes a membership without open borrowings", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

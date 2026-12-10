@@ -26,7 +26,6 @@ class AuthTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('user.email', 'anna@example.com')
-            ->assertJsonPath('user.role', 'user')
             ->assertJsonPath('user.status', 'active')
             ->assertJsonStructure([
                 'message',
@@ -37,11 +36,11 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'email' => 'anna@example.com',
-            'role' => 'user',
             'status' => 'active',
         ]);
 
         $this->assertDatabaseCount('personal_access_tokens', 1);
+        $this->assertDatabaseCount('sessions', 1);
     }
 
     public function test_a_user_can_login_and_receive_a_token(): void

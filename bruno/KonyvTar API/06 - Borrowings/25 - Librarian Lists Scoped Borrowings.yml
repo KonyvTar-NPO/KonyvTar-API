@@ -1,0 +1,26 @@
+info:
+  name: 25 - Librarian Lists Scoped Borrowings
+  type: http
+  seq: 25
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings?per_page=100"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("scopes borrowings to managed libraries", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").and.not.empty;
+          res.body.data.forEach((borrowing) => {
+            expect(borrowing.library_id).to.equal(bru.getVar("libraryId"));
+          });
+        });
+
+settings:
+  encodeUrl: true

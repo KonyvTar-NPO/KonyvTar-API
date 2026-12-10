@@ -10,8 +10,7 @@ class LibraryMembershipPolicy
     public function view(User $user, LibraryMembership $membership): bool
     {
         return $membership->user_id === $user->id
-            || $user->isAdmin()
-            || ($user->isLibrarian() && $user->managesLibrary($membership->library_id));
+            || $user->managesLibrary($membership->library_id);
     }
 
     public function create(User $user): bool
@@ -21,14 +20,12 @@ class LibraryMembershipPolicy
 
     public function update(User $user, LibraryMembership $membership): bool
     {
-        return $user->isAdmin()
-            || ($user->isLibrarian() && $user->managesLibrary($membership->library_id));
+        return $user->managesLibrary($membership->library_id);
     }
 
     public function delete(User $user, LibraryMembership $membership): bool
     {
         return $membership->user_id === $user->id
-            || $user->isAdmin()
-            || ($user->isLibrarian() && $user->managesLibrary($membership->library_id));
+            || $user->managesLibrary($membership->library_id);
     }
 }

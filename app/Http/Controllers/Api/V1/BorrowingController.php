@@ -30,9 +30,9 @@ class BorrowingController extends Controller
             ->with(['user', 'library', 'librarian', 'bookCopy.book'])
             ->withCount('notifications');
 
-        if ($actor->isLibrarian()) {
+        if ($actor->isStaff()) {
             $query->whereIn('library_id', $actor->managedLibraries()->pluck('id'));
-        } elseif (! $actor->isAdmin()) {
+        } else {
             $query->where('user_id', $actor->id);
         }
 
@@ -69,7 +69,7 @@ class BorrowingController extends Controller
         $copy = BookCopy::with('library')->findOrFail($request->validated('inventory_code'));
         $actor = $request->user();
 
-        if ($actor->isLibrarian() && ! $actor->managesLibrary($copy->library_id)) {
+        if ($actor->isStaff() && ! $actor->managesLibrary($copy->library_id)) {
             abort(403, 'You may only lend copies from the libraries you manage.');
         }
 

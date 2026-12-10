@@ -1,0 +1,34 @@
+info:
+  name: 07 - Duplicate User Email
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Bruno",
+        "last_name": "Duplicate",
+        "email": "{{managedUserEmail}}",
+        "password": "{{newUserPassword}}",
+        "password_confirmation": "{{newUserPassword}}",
+        "status": "active"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("rejects duplicate e-mail addresses", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property("email");
+        });
+
+settings:
+  encodeUrl: true

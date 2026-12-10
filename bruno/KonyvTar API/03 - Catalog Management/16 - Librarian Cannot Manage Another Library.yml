@@ -1,0 +1,32 @@
+info:
+  name: 16 - Librarian Cannot Manage Another Library
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/book-copies"
+  auth:
+    type: bearer
+    token: "{{librarian2Token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "inventory_code": "BR-FORBIDDEN-{{runId}}",
+        "isbn": "{{bookIsbn}}",
+        "library_id": "{{libraryId}}",
+        "book_condition": "good",
+        "book_status": "available"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("scopes copy management to managed libraries", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

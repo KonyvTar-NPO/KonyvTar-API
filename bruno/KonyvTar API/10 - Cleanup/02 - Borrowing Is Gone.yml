@@ -1,0 +1,22 @@
+info:
+  name: 02 - Borrowing Is Gone
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/borrowings/{{borrowingId}}"
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns 404 for the deleted borrowing", function() {
+          expect(res.status).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true

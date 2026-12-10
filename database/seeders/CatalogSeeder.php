@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Szerzők, kiadók, könyvek és a szerző-könyv kapcsolatok.
@@ -17,8 +16,7 @@ class CatalogSeeder extends Seeder
     {
         $publishers = [];
         foreach (['Móra Kiadó', 'Európa Kiadó', 'Magvető Kiadó', 'Osiris Kiadó'] as $name) {
-            $publishers[$name] = (string) Str::uuid();
-            DB::table('publishers')->insert(['id' => $publishers[$name], 'name' => $name]);
+            $publishers[$name] = DB::table('publishers')->insertGetId(['name' => $name]);
         }
 
         $authors = [];
@@ -27,8 +25,7 @@ class CatalogSeeder extends Seeder
             'Szabó Magda', 'Jókai Mór', 'Móra Ferenc', 'Mikszáth Kálmán', 'Fekete István',
             'Antoine de Saint-Exupéry',
         ] as $name) {
-            $authors[$name] = (string) Str::uuid();
-            DB::table('authors')->insert(['id' => $authors[$name], 'name' => $name]);
+            $authors[$name] = DB::table('authors')->insertGetId(['name' => $name]);
         }
 
         // [cím, szerző, kiadó, év, műfaj, ISBN első 12 számjegye]
@@ -48,6 +45,11 @@ class CatalogSeeder extends Seeder
             ['A kis herceg',             'Antoine de Saint-Exupéry', 'Európa Kiadó', 2018, 'Mesés regény', '978963100013'],
         ];
 
+        $genres = [];
+        foreach (DB::table('genres')->get(['id', 'genre']) as $genre) {
+            $genres[base64_encode($genre->genre)] = $genre->id;
+        }
+
         foreach ($books as [$title, $author, $publisher, $year, $genre, $prefix]) {
             $isbn = $this->isbn13($prefix);
 
@@ -57,13 +59,17 @@ class CatalogSeeder extends Seeder
                 'author_id' => $authors[$author],
                 'publisher_id' => $publishers[$publisher],
                 'publication_year' => $year,
-                'genre' => $genre,
                 'created_at' => now(),
             ]);
 
             DB::table('authors_books')->insert([
                 'author_id' => $authors[$author],
                 'book_isbn' => $isbn,
+            ]);
+
+            DB::table('genres_books')->insert([
+                'genre_id' => $genres[base64_encode($genre)],
+                'isbn' => $isbn,
             ]);
         }
     }

@@ -1,0 +1,22 @@
+info:
+  name: 12 - Delete Book
+  type: http
+  seq: 12
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/books/{{createdBookIsbn}}"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes a book without copies", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true

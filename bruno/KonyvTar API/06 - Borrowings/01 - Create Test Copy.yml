@@ -1,0 +1,37 @@
+info:
+  name: 01 - Create Test Copy
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/book-copies"
+  auth:
+    type: bearer
+    token: "{{librarianToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "inventory_code": "{{borrowCopyCode}}",
+        "isbn": "{{bookIsbn}}",
+        "library_id": "{{libraryId}}",
+        "book_condition": "good",
+        "book_status": "available"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("testCopyCode", res.body.data.inventory_code);
+    - type: tests
+      code: |-
+        test("creates a disposable copy for borrowing tests", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.data.inventory_code).to.equal(bru.getVar("borrowCopyCode"));
+          expect(res.body.data.book_status).to.equal("available");
+        });
+
+settings:
+  encodeUrl: true

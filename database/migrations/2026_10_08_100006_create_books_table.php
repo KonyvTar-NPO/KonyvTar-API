@@ -15,12 +15,11 @@ return new class extends Migration
             // Az ISBN az elsődleges kulcs (string: kötőjel / "X" ellenőrző karakter miatt)
             $table->string('isbn', 20)->primary();
             $table->string('title', 500)->index();
-            $table->foreignUuid('author_id')->nullable()
+            $table->foreignId('author_id')->nullable()
                 ->constrained('authors')->cascadeOnUpdate()->nullOnDelete();
-            $table->foreignUuid('publisher_id')->nullable()
+            $table->foreignId('publisher_id')->nullable()
                 ->constrained('publishers')->cascadeOnUpdate()->nullOnDelete();
             $table->year('publication_year')->nullable();
-            $table->string('genre', 100)->nullable()->index();
             $table->dateTime('created_at')->useCurrent();
         });
     }

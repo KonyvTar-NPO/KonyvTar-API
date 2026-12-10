@@ -1,0 +1,22 @@
+info:
+  name: 18 - Reader Cannot Mark Book Lost
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/borrowings/{{overdueBorrowingId}}/lost"
+  auth:
+    type: bearer
+    token: "{{readerToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("forbids readers from marking books as lost", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

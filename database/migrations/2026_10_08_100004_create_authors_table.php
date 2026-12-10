@@ -12,7 +12,7 @@ return new class extends Migration
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_hu_0900_ai_ci';
 
-            $table->uuid('id')->primary();
+            $table->id();
             $table->string('name')->index();
         });
     }
