@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('genres', function (Blueprint $table): void {
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_hu_0900_ai_ci';
-            $table->uuid('id')->primary();
-            $table->string('name', 100)->unique();
+            $table->id();
+            $table->string('genre', 100)->unique();
         });
     }
 

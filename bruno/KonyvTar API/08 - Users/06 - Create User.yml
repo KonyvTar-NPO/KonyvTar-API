@@ -19,7 +19,6 @@ http:
         "phone_number": "+36307778899",
         "password": "{{newUserPassword}}",
         "password_confirmation": "{{newUserPassword}}",
-        "role": "librarian",
         "status": "active",
         "gdpr_accepted": true
       }
@@ -35,7 +34,6 @@ runtime:
           expect(res.status).to.equal(201);
           expect(res.body.message).to.equal("User created.");
           expect(res.body.data.email).to.equal(bru.getVar("managedUserEmail"));
-          expect(res.body.data.role).to.equal("librarian");
           expect(res.body.data.status).to.equal("active");
           expect(res.body.data.gdpr_accepted).to.equal(true);
         });

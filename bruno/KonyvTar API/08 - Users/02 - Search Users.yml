@@ -18,7 +18,7 @@ runtime:
           expect(res.status).to.equal(200);
           expect(res.body.data).to.be.an("array").and.not.empty;
           res.body.data.forEach((user) => {
-            expect(user.role).to.equal("user");
+            expect(user.memberships.every((membership) => membership.role === "user")).to.equal(true);
             expect(user.status).to.equal("active");
           });
           const ids = res.body.data.map((user) => user.id);

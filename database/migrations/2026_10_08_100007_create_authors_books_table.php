@@ -12,7 +12,7 @@ return new class extends Migration
             $table->charset = 'utf8mb4';
             $table->collation = 'utf8mb4_hu_0900_ai_ci';
 
-            $table->foreignUuid('author_id')->constrained('authors')->cascadeOnUpdate()->cascadeOnDelete();
+            $table->foreignId('author_id')->constrained('authors')->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('book_isbn', 20);
 
             $table->primary(['author_id', 'book_isbn']);

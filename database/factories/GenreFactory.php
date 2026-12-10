@@ -18,7 +18,7 @@ class GenreFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->words(2, true),
+            'genre' => fake()->unique()->words(2, true),
         ];
     }
 }

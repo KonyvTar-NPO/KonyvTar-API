@@ -14,7 +14,7 @@ class GenreResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'genre' => $this->genre,
             'books_count' => $this->whenCounted('books'),
         ];
     }

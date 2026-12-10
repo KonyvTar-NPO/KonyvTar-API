@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/libraries?search=Mintav%C3%A1ros&per_page=5"
+  url: "{{baseUrl}}/libraries"
 
 runtime:
   scripts:
@@ -21,3 +21,7 @@ runtime:
 
 settings:
   encodeUrl: false
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

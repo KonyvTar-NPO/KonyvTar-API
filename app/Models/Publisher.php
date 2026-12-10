@@ -5,7 +5,6 @@ namespace App\Models;
 use Database\Factories\PublisherFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Publisher extends Model
 {
     /** @use HasFactory<PublisherFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     /**
      * @return HasMany<Book, $this>

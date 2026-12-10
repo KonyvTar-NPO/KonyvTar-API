@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\Library;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Library>
@@ -20,15 +20,14 @@ class LibraryFactory extends Factory
         return [
             'name' => fake()->company().' Könyvtár',
             'address' => fake()->address(),
-            'qr_code_token' => Str::random(48),
-            'admin_user_id' => null,
         ];
     }
 
     public function withAdmin(User $user): static
     {
-        return $this->state(fn (array $attributes) => [
-            'admin_user_id' => $user->id,
-        ]);
+        return $this->afterCreating(fn (Library $library) => $user->memberships()->create([
+            'library_id' => $library->id,
+            'role' => UserRole::Admin,
+        ]));
     }
 }

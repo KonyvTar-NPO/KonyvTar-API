@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Library;
 use App\Models\User;
 
@@ -24,12 +25,11 @@ class LibraryPolicy
 
     public function update(User $user, Library $library): bool
     {
-        return $user->isAdmin()
-            || ($user->isLibrarian() && $library->admin_user_id === $user->id);
+        return $user->managesLibrary($library->id);
     }
 
     public function delete(User $user, Library $library): bool
     {
-        return $user->isAdmin();
+        return $user->hasRoleInLibrary($library->id, UserRole::Admin);
     }
 }

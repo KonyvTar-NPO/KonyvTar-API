@@ -13,7 +13,6 @@ runtime:
       code: |-
         const library = res.body.data[0];
         bru.setVar("libraryId", library.id);
-        bru.setVar("libraryQr", library.qr_code_token);
         bru.setVar("libraryName", library.name);
     - type: tests
       code: |-
@@ -26,7 +25,7 @@ runtime:
         test("returns the expected library shape", function() {
           const library = res.body.data[0];
           expect(library).to.have.all.keys(
-            "id", "name", "address", "qr_code_token", "admin_user_id", "admin_user",
+            "id", "name", "address",
             "memberships_count", "book_copies_count", "borrowings_count"
           );
           expect(library.name).to.include("Mintagimnázium");

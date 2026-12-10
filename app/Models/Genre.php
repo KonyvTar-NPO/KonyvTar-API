@@ -5,23 +5,22 @@ namespace App\Models;
 use Database\Factories\GenreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['name'])]
+#[Fillable(['genre'])]
 #[WithoutTimestamps]
 class Genre extends Model
 {
     /** @use HasFactory<GenreFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     /**
-     * @return HasMany<Book, $this>
+     * @return BelongsToMany<Book, $this>
      */
-    public function books(): HasMany
+    public function books(): BelongsToMany
     {
-        return $this->hasMany(Book::class);
+        return $this->belongsToMany(Book::class, 'genres_books', 'genre_id', 'isbn', 'id', 'isbn');
     }
 }

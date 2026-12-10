@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 #[Table(name: 'books', key: 'isbn', keyType: 'string', incrementing: false, timestamps: true)]
 #[RouteKey('isbn')]
-#[Fillable(['isbn', 'title', 'author_id', 'publisher_id', 'genre_id', 'publication_year'])]
+#[Fillable(['isbn', 'title', 'author_id', 'publisher_id', 'publication_year'])]
 class Book extends Model
 {
     /** @use HasFactory<BookFactory> */
@@ -60,11 +60,11 @@ class Book extends Model
     }
 
     /**
-     * @return BelongsTo<Genre, $this>
+     * @return BelongsToMany<Genre, $this>
      */
-    public function genre(): BelongsTo
+    public function genres(): BelongsToMany
     {
-        return $this->belongsTo(Genre::class);
+        return $this->belongsToMany(Genre::class, 'genres_books', 'isbn', 'genre_id', 'isbn', 'id');
     }
 
     /**

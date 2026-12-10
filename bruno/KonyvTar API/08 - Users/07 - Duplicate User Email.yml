@@ -18,7 +18,6 @@ http:
         "email": "{{managedUserEmail}}",
         "password": "{{newUserPassword}}",
         "password_confirmation": "{{newUserPassword}}",
-        "role": "user",
         "status": "active"
       }
 

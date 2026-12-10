@@ -59,7 +59,7 @@ class BookApiTest extends TestCase
         Sanctum::actingAs(User::factory()->librarian()->create());
 
         $publisher = Publisher::factory()->create();
-        $genre = Genre::factory()->create(['name' => 'Regény']);
+        $genre = Genre::factory()->create(['genre' => 'Regény']);
 
         $created = $this->postJson('/api/v1/books', [
             'isbn' => '9789631000019',
@@ -70,7 +70,7 @@ class BookApiTest extends TestCase
         ])->assertCreated()
             ->assertJsonPath('data.title', 'Új könyv')
             ->assertJsonPath('data.genre_id', $genre->id)
-            ->assertJsonPath('data.genre.name', 'Regény');
+            ->assertJsonPath('data.genre.genre', 'Regény');
 
         $this->assertDatabaseHas('books', ['isbn' => '9789631000019']);
 
@@ -112,11 +112,11 @@ class BookApiTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_libraries_can_be_looked_up_by_qr_code(): void
+    public function test_libraries_can_be_loaded_by_id(): void
     {
         $library = Library::factory()->create();
 
-        $this->getJson('/api/v1/libraries/by-qr/'.$library->qr_code_token)
+        $this->getJson('/api/v1/libraries/'.$library->id)
             ->assertOk()
             ->assertJsonPath('data.id', $library->id);
     }

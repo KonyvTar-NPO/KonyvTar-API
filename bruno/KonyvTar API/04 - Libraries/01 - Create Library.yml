@@ -14,8 +14,7 @@ http:
     data: |-
       {
         "name": "Bruno E2E Library {{runId}}",
-        "address": "1111 Budapest, Bruno utca 1.",
-        "admin_user_id": "{{librarianId}}"
+        "address": "1111 Budapest, Bruno utca 1."
       }
 
 runtime:
@@ -23,15 +22,12 @@ runtime:
     - type: after-response
       code: |-
         bru.setVar("createdLibraryId", res.body.data.id);
-        bru.setVar("createdLibraryQr", res.body.data.qr_code_token);
     - type: tests
       code: |-
         test("creates a library as admin", function() {
           expect(res.status).to.equal(201);
           expect(res.body.message).to.equal("Library created.");
           expect(res.body.data.name).to.equal(`Bruno E2E Library ${bru.getVar("runId")}`);
-          expect(res.body.data.admin_user_id).to.equal(bru.getVar("librarianId"));
-          expect(res.body.data.qr_code_token).to.be.a("string").with.lengthOf(48);
         });
 
 settings:

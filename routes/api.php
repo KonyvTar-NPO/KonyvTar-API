@@ -41,7 +41,6 @@ Route::prefix('v1')->group(function (): void {
     |--------------------------------------------------------------------------
     */
     Route::get('libraries', [LibraryController::class, 'index']);
-    Route::get('libraries/by-qr/{qrCodeToken}', [LibraryController::class, 'showByQrCode']);
     Route::get('libraries/{library}', [LibraryController::class, 'show']);
 
     Route::get('authors', [AuthorController::class, 'index']);
@@ -72,6 +71,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::post('auth/logout-all', [AuthController::class, 'logoutAll']);
+        Route::get('auth/sessions', [AuthController::class, 'sessions']);
+        Route::delete('auth/sessions/{session}', [AuthController::class, 'revokeSession']);
 
         Route::patch('profile', [ProfileController::class, 'update']);
         Route::put('profile/password', [ProfileController::class, 'changePassword']);
@@ -148,7 +149,6 @@ Route::prefix('v1')->group(function (): void {
         */
         Route::put('libraries/{library}', [LibraryController::class, 'update']);
         Route::patch('libraries/{library}', [LibraryController::class, 'update']);
-        Route::post('libraries/{library}/qr-code', [LibraryController::class, 'regenerateQrCode']);
 
         /*
         |----------------------------------------------------------------------

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table(name: 'login_otp_tokens', key: 'user_id', keyType: 'string', incrementing: false, timestamps: false)]
-#[Fillable(['user_id', 'token', 'expires_at', 'created_at'])]
+#[Fillable(['user_id', 'token', 'used', 'expires_at', 'created_at'])]
 class LoginOtpToken extends Model
 {
     /** @use HasFactory<LoginOtpTokenFactory> */
@@ -23,6 +23,7 @@ class LoginOtpToken extends Model
     {
         return [
             'expires_at' => 'datetime',
+            'used' => 'boolean',
             'created_at' => 'datetime',
         ];
     }

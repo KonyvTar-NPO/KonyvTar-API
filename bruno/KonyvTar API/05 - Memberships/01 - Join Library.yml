@@ -28,7 +28,7 @@ runtime:
           expect(res.body.message).to.equal("Membership created.");
           expect(res.body.data.user_id).to.equal(bru.getVar("newUserId"));
           expect(res.body.data.library_id).to.equal(bru.getVar("libraryId"));
-          expect(res.body.data.status).to.equal("active");
+          expect(res.body.data.role).to.equal("user");
         });
 
 settings:

@@ -20,11 +20,11 @@ class GenreSeeder extends Seeder
             'Mesés regény',
             'Elbeszélő költemény',
         ];
-        $existingNames = Genre::query()->pluck('name')->all();
+        $existingNames = Genre::query()->pluck('genre')->all();
 
         foreach ($names as $name) {
             if (! in_array($name, $existingNames, true)) {
-                Genre::create(['name' => $name]);
+                Genre::create(['genre' => $name]);
                 $existingNames[] = $name;
             }
         }

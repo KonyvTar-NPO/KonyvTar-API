@@ -18,13 +18,12 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone_number', 30)->nullable();
             $table->string('password_hash');
-            $table->enum('role', ['user', 'librarian', 'admin'])->default('user');
             $table->enum('status', ['pending', 'active', 'suspended', 'banned', 'inactive'])->default('pending');
             $table->boolean('gdpr_accepted')->default(false);
             $table->timestamp('gdpr_accepted_at')->nullable();
             $table->timestamp('created_at')->useCurrent();
 
-            $table->index(['role', 'status']);
+            $table->index('status');
         });
     }
 

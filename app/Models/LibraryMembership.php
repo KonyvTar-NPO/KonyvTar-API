@@ -2,19 +2,18 @@
 
 namespace App\Models;
 
-use App\Enums\MembershipStatus;
+use App\Enums\UserRole;
 use Database\Factories\LibraryMembershipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'library_id', 'status'])]
+#[Fillable(['user_id', 'library_id', 'role'])]
 class LibraryMembership extends Model
 {
     /** @use HasFactory<LibraryMembershipFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     public const UPDATED_AT = null;
 
@@ -24,7 +23,7 @@ class LibraryMembership extends Model
     protected function casts(): array
     {
         return [
-            'status' => MembershipStatus::class,
+            'role' => UserRole::class,
             'created_at' => 'datetime',
         ];
     }

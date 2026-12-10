@@ -13,7 +13,7 @@ http:
     type: json
     data: |-
       {
-        "genre_id": "not-a-uuid"
+        "genre_id": "not-an-integer"
       }
 
 runtime:

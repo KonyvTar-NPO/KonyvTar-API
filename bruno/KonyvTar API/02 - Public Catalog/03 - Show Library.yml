@@ -15,7 +15,6 @@ runtime:
           expect(res.status).to.equal(200);
           expect(res.body.data.id).to.equal(bru.getVar("libraryId"));
           expect(res.body.data.name).to.equal(bru.getVar("libraryName"));
-          expect(res.body.data).to.have.property("admin_user");
           expect(res.body.data).to.have.property("book_copies_count");
         });
 

@@ -5,26 +5,16 @@ namespace App\Models;
 use Database\Factories\LibraryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'address', 'qr_code_token', 'admin_user_id'])]
+#[Fillable(['name', 'address'])]
 #[WithoutTimestamps]
 class Library extends Model
 {
     /** @use HasFactory<LibraryFactory> */
-    use HasFactory, HasUuids;
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function adminUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'admin_user_id');
-    }
+    use HasFactory;
 
     /**
      * @return HasMany<LibraryMembership, $this>

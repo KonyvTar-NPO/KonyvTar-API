@@ -20,6 +20,7 @@ class LoginOtpTokenFactory extends Factory
         return [
             'user_id' => User::factory(),
             'token' => Hash::make('123456'),
+            'used' => false,
             'expires_at' => now()->addMinutes(10),
             'created_at' => now(),
         ];

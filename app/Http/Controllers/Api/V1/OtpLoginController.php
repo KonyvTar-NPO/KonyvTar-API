@@ -32,6 +32,7 @@ class OtpLoginController extends Controller
             ['user_id' => $user->id],
             [
                 'token' => Hash::make($code),
+                'used' => false,
                 'expires_at' => now()->addMinutes(10),
                 'created_at' => now(),
             ],
@@ -67,7 +68,7 @@ class OtpLoginController extends Controller
 
         $otp = LoginOtpToken::where('user_id', $user->id)->first();
 
-        if (! $otp || $otp->expires_at->isPast() || ! Hash::check($data['code'], $otp->token)) {
+        if (! $otp || $otp->used || $otp->expires_at->isPast() || ! Hash::check($data['code'], $otp->token)) {
             throw ValidationException::withMessages([
                 'code' => 'The login code is invalid or has expired.',
             ]);
@@ -79,15 +80,15 @@ class OtpLoginController extends Controller
             abort(403, 'This account is not active.');
         }
 
-        $otp->delete();
+        $otp->update(['used' => true]);
 
-        $token = $user->createToken($data['device_name'] ?? 'api')->plainTextToken;
+        $token = $user->createApiSessionToken($request, $data['device_name'] ?? 'api', $data['remember_me'] ?? false)->plainTextToken;
 
         return response()->json([
             'message' => 'Login successful.',
             'token' => $token,
             'token_type' => 'Bearer',
-            'user' => new UserResource($user),
+            'user' => new UserResource($user->load('memberships.library')),
         ]);
     }
 }

@@ -22,7 +22,7 @@ class StoreBookCopyRequest extends FormRequest
         return [
             'inventory_code' => ['required', 'string', 'max:50', Rule::unique('book_copies', 'inventory_code')],
             'isbn' => ['required', 'string', 'max:20', 'exists:books,isbn'],
-            'library_id' => ['required', 'uuid', 'exists:libraries,id'],
+            'library_id' => ['required', 'integer', 'exists:libraries,id'],
             'book_condition' => ['nullable', Rule::enum(BookCondition::class)],
             'book_status' => ['nullable', Rule::enum(BookStatus::class)],
         ];

@@ -15,9 +15,9 @@ class GenreController extends Controller
     {
         $query = Genre::query()->withCount('books');
         $query->when($request->filled('search'), function (Builder $query) use ($request): void {
-            $query->where('name', 'like', '%'.(string) $request->string('search').'%');
+            $query->where('genre', 'like', '%'.(string) $request->string('search').'%');
         });
 
-        return GenreResource::collection($query->orderBy('name')->paginate($this->perPage($request))->withQueryString());
+        return GenreResource::collection($query->orderBy('genre')->paginate($this->perPage($request))->withQueryString());
     }
 }

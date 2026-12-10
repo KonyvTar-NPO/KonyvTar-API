@@ -15,6 +15,7 @@ return new class extends Migration
             // Felhasználónként egyetlen aktív belépési kód (új kód felülírja a régit)
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('token'); // ajánlott: hash-elve tárolni
+            $table->boolean('used')->default(false);
             $table->timestamp('expires_at')->useCurrent();
             $table->timestamp('created_at')->useCurrent();
 

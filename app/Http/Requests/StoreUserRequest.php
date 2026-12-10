@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,7 +25,6 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone_number' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)],
-            'role' => ['nullable', Rule::enum(UserRole::class)],
             'status' => ['nullable', Rule::enum(UserStatus::class)],
             'gdpr_accepted' => ['nullable', 'boolean'],
         ];

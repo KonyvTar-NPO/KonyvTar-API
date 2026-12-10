@@ -28,7 +28,7 @@ runtime:
           expect(res.body.token).to.be.a("string").and.not.empty;
           expect(res.body.token_type).to.equal("Bearer");
           expect(res.body.user.email).to.equal(bru.getEnvVar("readerEmail"));
-          expect(res.body.user.role).to.equal("user");
+          expect(res.body.user.memberships).to.be.an("array");
         });
 
 settings:

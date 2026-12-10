@@ -36,7 +36,6 @@ runtime:
 
         test("returns the registered reader", function() {
           expect(res.body.user.email).to.equal(bru.getVar("newUserEmail"));
-          expect(res.body.user.role).to.equal("user");
           expect(res.body.user.status).to.equal("active");
           expect(res.body.user.gdpr_accepted).to.equal(true);
         });

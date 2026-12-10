@@ -20,6 +20,7 @@ class VerifyOtpRequest extends FormRequest
             'email' => ['required', 'string', 'email'],
             'code' => ['required', 'string', 'digits:6'],
             'device_name' => ['nullable', 'string', 'max:100'],
+            'remember_me' => ['sometimes', 'boolean'],
         ];
     }
 }

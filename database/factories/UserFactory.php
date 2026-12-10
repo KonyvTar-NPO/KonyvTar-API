@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\Library;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -29,7 +30,6 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'phone_number' => fake()->optional()->phoneNumber(),
             'password_hash' => static::$passwordHash ??= Hash::make('password'),
-            'role' => UserRole::User,
             'status' => UserStatus::Active,
             'gdpr_accepted' => true,
             'gdpr_accepted_at' => now(),
@@ -38,16 +38,18 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->afterCreating(fn (User $user) => $user->memberships()->create([
+            'library_id' => Library::factory()->create()->id,
             'role' => UserRole::Admin,
-        ]);
+        ]));
     }
 
     public function librarian(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->afterCreating(fn (User $user) => $user->memberships()->create([
+            'library_id' => Library::factory()->create()->id,
             'role' => UserRole::Librarian,
-        ]);
+        ]));
     }
 
     public function pending(): static

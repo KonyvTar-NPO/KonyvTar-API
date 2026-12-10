@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,7 +32,6 @@ class UpdateUserRequest extends FormRequest
             ],
             'phone_number' => ['sometimes', 'nullable', 'string', 'max:30'],
             'password' => ['sometimes', 'required', 'string', 'confirmed', Password::min(8)],
-            'role' => ['sometimes', 'required', Rule::enum(UserRole::class)],
             'status' => ['sometimes', 'required', Rule::enum(UserStatus::class)],
             'gdpr_accepted' => ['sometimes', 'boolean'],
         ];

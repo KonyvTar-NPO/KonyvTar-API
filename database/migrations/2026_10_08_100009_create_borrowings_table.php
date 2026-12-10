@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('inventory_code', 50);
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnUpdate()->restrictOnDelete();
-            $table->foreignUuid('library_id')->constrained('libraries')->cascadeOnUpdate()->restrictOnDelete();
+            $table->foreignId('library_id')->constrained('libraries')->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignUuid('librarian_id')->nullable()
                 ->constrained('users')->cascadeOnUpdate()->nullOnDelete();
             $table->date('borrowed_at');

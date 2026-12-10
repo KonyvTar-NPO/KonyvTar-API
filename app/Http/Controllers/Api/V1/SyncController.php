@@ -142,24 +142,32 @@ class SyncController extends Controller
     {
         $book = Book::findOrFail($isbn);
         Gate::forUser($actor)->authorize('update', $book);
-        $data = Validator::make($data, ['isbn' => ['sometimes', 'required', 'string', 'max:20', Rule::unique('books')->ignore($book)], 'title' => ['sometimes', 'required', 'string', 'max:500'], 'author_id' => ['sometimes', 'nullable', 'uuid', 'exists:authors,id'], 'author_ids' => ['sometimes', 'nullable', 'array'], 'author_ids.*' => ['uuid', 'exists:authors,id'], 'publisher_id' => ['sometimes', 'nullable', 'uuid', 'exists:publishers,id'], 'genre_id' => ['sometimes', 'nullable', 'uuid', 'exists:genres,id'], 'publication_year' => ['sometimes', 'nullable', 'integer', 'min:1000', 'max:'.(now()->year + 1)]])->validate();
+        $data = Validator::make($data, ['isbn' => ['sometimes', 'required', 'string', 'max:20', Rule::unique('books')->ignore($book)], 'title' => ['sometimes', 'required', 'string', 'max:500'], 'author_id' => ['sometimes', 'nullable', 'integer', 'exists:authors,id'], 'author_ids' => ['sometimes', 'nullable', 'array'], 'author_ids.*' => ['integer', 'exists:authors,id'], 'publisher_id' => ['sometimes', 'nullable', 'integer', 'exists:publishers,id'], 'genre_id' => ['sometimes', 'nullable', 'integer', 'exists:genres,id'], 'genre_ids' => ['sometimes', 'nullable', 'array'], 'genre_ids.*' => ['integer', 'exists:genres,id'], 'publication_year' => ['sometimes', 'nullable', 'integer', 'min:1000', 'max:'.(now()->year + 1)]])->validate();
         $authors = $data['author_ids'] ?? null;
+        $genres = $data['genre_ids'] ?? (array_key_exists('genre_id', $data) ? [$data['genre_id']] : null);
         unset($data['author_ids']);
+        unset($data['genre_id'], $data['genre_ids']);
+        if ($authors !== null) {
+            $data['author_id'] = $authors[0] ?? null;
+        }
         $book->update($data);
         if ($authors !== null) {
             $book->authors()->sync($authors);
         } elseif (isset($data['author_id'])) {
             $book->authors()->syncWithoutDetaching([$data['author_id']]);
         }
+        if ($genres !== null) {
+            $book->genres()->sync($genres);
+        }
 
-        return ['data' => $book->fresh()->load(['author', 'publisher', 'genre', 'authors'])->toArray()];
+        return ['data' => $book->fresh()->load(['author', 'publisher', 'genres', 'authors'])->toArray()];
     }
 
     private function updateCopy(string $code, array $data, User $actor): array
     {
         $copy = BookCopy::findOrFail($code);
         Gate::forUser($actor)->authorize('update', $copy);
-        $data = Validator::make($data, ['inventory_code' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('book_copies')->ignore($copy)], 'isbn' => ['sometimes', 'required', 'string', 'max:20', 'exists:books,isbn'], 'library_id' => ['sometimes', 'required', 'uuid', 'exists:libraries,id'], 'book_condition' => ['sometimes', 'required', Rule::enum(BookCondition::class)], 'book_status' => ['sometimes', 'required', Rule::enum(BookStatus::class)]])->validate();
+        $data = Validator::make($data, ['inventory_code' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('book_copies')->ignore($copy)], 'isbn' => ['sometimes', 'required', 'string', 'max:20', 'exists:books,isbn'], 'library_id' => ['sometimes', 'required', 'integer', 'exists:libraries,id'], 'book_condition' => ['sometimes', 'required', Rule::enum(BookCondition::class)], 'book_status' => ['sometimes', 'required', Rule::enum(BookStatus::class)]])->validate();
         if (isset($data['library_id']) && $data['library_id'] !== $copy->library_id) {
             Gate::forUser($actor)->authorize('create', [BookCopy::class, Library::findOrFail($data['library_id'])]);
             if ($copy->borrowings()->open()->exists()) {
@@ -178,7 +186,7 @@ class SyncController extends Controller
     {
         $data = Validator::make($data, ['inventory_code' => ['required', 'string', 'max:50', 'exists:book_copies,inventory_code'], 'user_id' => ['nullable', 'uuid', 'exists:users,id'], 'borrowed_at' => ['nullable', 'date'], 'due_date' => ['nullable', 'date'], 'notify_by_email' => ['nullable', 'boolean']])->validate();
         $copy = BookCopy::with('library')->findOrFail($data['inventory_code']);
-        if ($actor->isLibrarian() && ! $actor->managesLibrary($copy->library_id)) {
+        if ($actor->isStaff() && ! $actor->managesLibrary($copy->library_id)) {
             throw new AuthorizationException;
         }
 

@@ -15,7 +15,6 @@ http:
       {
         "first_name": "Bruno",
         "last_name": "Managed Updated",
-        "role": "user",
         "status": "suspended"
       }
 
@@ -23,11 +22,10 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("updates role, status and profile data", function() {
+        test("updates account status and profile data", function() {
           expect(res.status).to.equal(200);
           expect(res.body.data.id).to.equal(bru.getVar("managedUserId"));
           expect(res.body.data.last_name).to.equal("Managed Updated");
-          expect(res.body.data.role).to.equal("user");
           expect(res.body.data.status).to.equal("suspended");
         });
 
