@@ -20,8 +20,8 @@ runtime:
           expect(res.status).to.equal(200);
           expect(res.body.data).to.be.an("array").and.not.empty;
           expect(res.body.data[0]).to.have.all.keys(
-            "isbn", "title", "author_id", "publisher_id", "genre_id", "publication_year", "genre",
-            "sync_version", "created_at", "author", "publisher", "copies_count", "available_copies_count"
+            "isbn", "title", "publisher_id", "publication_year", "genres",
+            "sync_version", "created_at", "publisher", "authors", "copies_count", "available_copies_count"
           );
         });
 
@@ -29,7 +29,8 @@ runtime:
           const book = res.body.data[0];
           expect(book.copies_count).to.be.a("number");
           expect(book.available_copies_count).to.be.a("number");
-          expect(book.author).to.be.an("object");
+          expect(book.authors).to.be.an("array");
+          expect(book.genres).to.be.an("array");
           expect(book.publisher).to.be.an("object");
         });
 

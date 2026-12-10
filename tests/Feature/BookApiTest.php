@@ -26,7 +26,7 @@ class BookApiTest extends TestCase
             ->assertJsonPath('data.0.isbn', $book->isbn)
             ->assertJsonPath('data.0.title', 'Egri csillagok')
             ->assertJsonStructure([
-                'data' => [['isbn', 'title', 'author', 'publisher', 'copies_count', 'available_copies_count']],
+                'data' => [['isbn', 'title', 'authors', 'genres', 'publisher', 'copies_count', 'available_copies_count']],
                 'links',
                 'meta',
             ]);
@@ -35,7 +35,8 @@ class BookApiTest extends TestCase
     public function test_books_can_be_searched_and_filtered(): void
     {
         $author = Author::factory()->create();
-        $matching = Book::factory()->create(['title' => 'Abigél', 'author_id' => $author->id]);
+        $matching = Book::factory()->create(['title' => 'Abigél']);
+        $matching->authors()->sync([$author->id]);
         Book::factory()->create(['title' => 'Tüskevár']);
 
         $this->getJson('/api/v1/books?search=Abig&author_id='.$author->id)
@@ -66,11 +67,12 @@ class BookApiTest extends TestCase
             'title' => 'Új könyv',
             'publisher_id' => $publisher->id,
             'publication_year' => 2024,
-            'genre_id' => $genre->id,
+            'genre_ids' => [$genre->id],
         ])->assertCreated()
             ->assertJsonPath('data.title', 'Új könyv')
-            ->assertJsonPath('data.genre_id', $genre->id)
-            ->assertJsonPath('data.genre.genre', 'Regény');
+            ->assertJsonPath('data.genres.0.id', $genre->id)
+            ->assertJsonPath('data.genres.0.genre', 'Regény')
+            ->assertJsonMissingPath('data.genre');
 
         $this->assertDatabaseHas('books', ['isbn' => '9789631000019']);
 

@@ -21,7 +21,6 @@ class BookFactory extends Factory
         return [
             'isbn' => fake()->unique()->isbn13(),
             'title' => fake()->sentence(4),
-            'author_id' => Author::factory(),
             'publisher_id' => Publisher::factory(),
             'publication_year' => fake()->numberBetween(1950, (int) date('Y')),
         ];
@@ -30,7 +29,7 @@ class BookFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (Book $book): void {
-            $book->authors()->sync([$book->author_id]);
+            $book->authors()->sync([Author::factory()->create()->id]);
             $book->genres()->attach(Genre::factory()->create());
         });
     }

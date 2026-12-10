@@ -27,8 +27,9 @@ class GenreApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.isbn', $book->isbn)
-            ->assertJsonPath('data.0.genre_id', $genre->id)
-            ->assertJsonPath('data.0.genre.genre', 'Regény');
+            ->assertJsonPath('data.0.genres.0.id', $genre->id)
+            ->assertJsonPath('data.0.genres.0.genre', 'Regény')
+            ->assertJsonMissingPath('data.0.genre');
     }
 
     public function test_default_genres_are_seeded_without_creating_books(): void

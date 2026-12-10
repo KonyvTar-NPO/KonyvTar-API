@@ -56,7 +56,6 @@ class CatalogSeeder extends Seeder
             DB::table('books')->insert([
                 'isbn' => $isbn,
                 'title' => $title,
-                'author_id' => $authors[$author],
                 'publisher_id' => $publishers[$publisher],
                 'publication_year' => $year,
                 'created_at' => now(),

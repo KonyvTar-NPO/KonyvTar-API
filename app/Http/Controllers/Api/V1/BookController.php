@@ -20,7 +20,7 @@ class BookController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Book::query()
-            ->with(['author', 'publisher', 'genres'])
+            ->with(['authors', 'publisher', 'genres'])
             ->withCount(['copies', 'availableCopies']);
 
         $query->when($request->filled('search'), function (Builder $query) use ($request): void {
@@ -59,18 +59,9 @@ class BookController extends Controller
 
         $data = $request->validated();
         $authorIds = $data['author_ids'] ?? [];
-        $genreIds = $data['genre_ids'] ?? (isset($data['genre_id']) ? [$data['genre_id']] : []);
-
-        if ($authorIds === [] && isset($data['author_id'])) {
-            $authorIds = [$data['author_id']];
-        }
-
-        if ($authorIds !== []) {
-            $data['author_id'] = $authorIds[0];
-        }
-
+        $genreIds = $data['genre_ids'] ?? [];
         unset($data['author_ids']);
-        unset($data['genre_id'], $data['genre_ids']);
+        unset($data['genre_ids']);
 
         $book = Book::create($data);
         $book->authors()->sync($authorIds);
@@ -78,14 +69,14 @@ class BookController extends Controller
 
         return response()->json([
             'message' => 'Book created.',
-            'data' => new BookResource($book->load(['author', 'publisher', 'genres', 'authors'])->loadCount(['copies', 'availableCopies'])),
+            'data' => new BookResource($book->load(['publisher', 'authors', 'genres'])->loadCount(['copies', 'availableCopies'])),
         ], 201);
     }
 
     public function show(Book $book): BookResource
     {
         return new BookResource(
-            $book->load(['author', 'publisher', 'genres', 'authors', 'copies.library'])
+            $book->load(['publisher', 'authors', 'genres', 'copies.library'])
                 ->loadCount(['copies', 'availableCopies']),
         );
     }
@@ -96,27 +87,22 @@ class BookController extends Controller
 
         $data = $request->validated();
         $authorIds = $data['author_ids'] ?? null;
-        $genreIds = $data['genre_ids'] ?? (array_key_exists('genre_id', $data) ? [$data['genre_id']] : null);
+        $genreIds = $data['genre_ids'] ?? null;
 
         unset($data['author_ids']);
-        unset($data['genre_id'], $data['genre_ids']);
-        if ($authorIds !== null) {
-            $data['author_id'] = $authorIds[0] ?? null;
-        }
+        unset($data['genre_ids']);
 
         $book->update($data);
 
         if ($authorIds !== null) {
             $book->authors()->sync($authorIds);
-        } elseif (isset($data['author_id'])) {
-            $book->authors()->syncWithoutDetaching([$data['author_id']]);
         }
         if ($genreIds !== null) {
             $book->genres()->sync($genreIds);
         }
 
         return new BookResource(
-            $book->fresh()->load(['author', 'publisher', 'genres', 'authors'])->loadCount(['copies', 'availableCopies']),
+            $book->fresh()->load(['publisher', 'authors', 'genres'])->loadCount(['copies', 'availableCopies']),
         );
     }
 

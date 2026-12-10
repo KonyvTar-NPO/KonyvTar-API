@@ -142,25 +142,20 @@ class SyncController extends Controller
     {
         $book = Book::findOrFail($isbn);
         Gate::forUser($actor)->authorize('update', $book);
-        $data = Validator::make($data, ['isbn' => ['sometimes', 'required', 'string', 'max:20', Rule::unique('books')->ignore($book)], 'title' => ['sometimes', 'required', 'string', 'max:500'], 'author_id' => ['sometimes', 'nullable', 'integer', 'exists:authors,id'], 'author_ids' => ['sometimes', 'nullable', 'array'], 'author_ids.*' => ['integer', 'exists:authors,id'], 'publisher_id' => ['sometimes', 'nullable', 'integer', 'exists:publishers,id'], 'genre_id' => ['sometimes', 'nullable', 'integer', 'exists:genres,id'], 'genre_ids' => ['sometimes', 'nullable', 'array'], 'genre_ids.*' => ['integer', 'exists:genres,id'], 'publication_year' => ['sometimes', 'nullable', 'integer', 'min:1000', 'max:'.(now()->year + 1)]])->validate();
+        $data = Validator::make($data, ['isbn' => ['sometimes', 'required', 'string', 'max:20', Rule::unique('books')->ignore($book)], 'title' => ['sometimes', 'required', 'string', 'max:500'], 'author_ids' => ['sometimes', 'nullable', 'array'], 'author_ids.*' => ['integer', 'exists:authors,id'], 'publisher_id' => ['sometimes', 'nullable', 'integer', 'exists:publishers,id'], 'genre_ids' => ['sometimes', 'nullable', 'array'], 'genre_ids.*' => ['integer', 'exists:genres,id'], 'publication_year' => ['sometimes', 'nullable', 'integer', 'min:1000', 'max:'.(now()->year + 1)]])->validate();
         $authors = $data['author_ids'] ?? null;
-        $genres = $data['genre_ids'] ?? (array_key_exists('genre_id', $data) ? [$data['genre_id']] : null);
+        $genres = $data['genre_ids'] ?? null;
         unset($data['author_ids']);
-        unset($data['genre_id'], $data['genre_ids']);
-        if ($authors !== null) {
-            $data['author_id'] = $authors[0] ?? null;
-        }
+        unset($data['genre_ids']);
         $book->update($data);
         if ($authors !== null) {
             $book->authors()->sync($authors);
-        } elseif (isset($data['author_id'])) {
-            $book->authors()->syncWithoutDetaching([$data['author_id']]);
         }
         if ($genres !== null) {
             $book->genres()->sync($genres);
         }
 
-        return ['data' => $book->fresh()->load(['author', 'publisher', 'genres', 'authors'])->toArray()];
+        return ['data' => $book->fresh()->load(['publisher', 'authors', 'genres'])->toArray()];
     }
 
     private function updateCopy(string $code, array $data, User $actor): array

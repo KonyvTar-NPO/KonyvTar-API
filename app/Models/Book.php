@@ -9,14 +9,14 @@ use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table(name: 'books', key: 'isbn', keyType: 'string', incrementing: false, timestamps: true)]
 #[RouteKey('isbn')]
-#[Fillable(['isbn', 'title', 'author_id', 'publisher_id', 'publication_year'])]
+#[Fillable(['isbn', 'title', 'publisher_id', 'publication_year'])]
 class Book extends Model
 {
     /** @use HasFactory<BookFactory> */
@@ -41,14 +41,6 @@ class Book extends Model
             'sync_version' => 'integer',
             'created_at' => 'datetime',
         ];
-    }
-
-    /**
-     * @return BelongsTo<Author, $this>
-     */
-    public function author(): BelongsTo
-    {
-        return $this->belongsTo(Author::class);
     }
 
     /**

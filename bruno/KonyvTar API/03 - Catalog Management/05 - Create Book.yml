@@ -15,10 +15,10 @@ http:
       {
         "isbn": "{{uniqueBookIsbn}}",
         "title": "Bruno E2E Book {{runId}}",
-        "author_id": "{{createdAuthorId}}",
+        "author_ids": ["{{createdAuthorId}}"],
         "publisher_id": "{{createdPublisherId}}",
         "publication_year": 2024,
-        "genre_id": "{{genreId}}"
+        "genre_ids": ["{{genreId}}"]
       }
 
 runtime:
@@ -33,7 +33,7 @@ runtime:
           expect(res.body.message).to.equal("Book created.");
           expect(res.body.data.isbn).to.equal(bru.getVar("uniqueBookIsbn"));
           expect(res.body.data.title).to.equal(`Bruno E2E Book ${bru.getVar("runId")}`);
-          expect(res.body.data.author_id).to.equal(bru.getVar("createdAuthorId"));
+          expect(res.body.data.authors).to.be.an("array").with.lengthOf(1);
           expect(res.body.data.publisher_id).to.equal(bru.getVar("createdPublisherId"));
         });
 

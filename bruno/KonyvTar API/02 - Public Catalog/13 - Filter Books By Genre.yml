@@ -15,7 +15,7 @@ runtime:
           expect(res.status).to.equal(200);
           expect(res.body.data).to.be.an("array").and.not.empty;
           res.body.data.forEach((book) => {
-            expect(book.genre_id).to.equal(bru.getVar("genreId"));
+            expect(book.genres.map((genre) => String(genre.id))).to.include(String(bru.getVar("genreId")));
           });
         });
 

@@ -20,7 +20,7 @@ class NotificationController extends Controller
             ->with(['borrowing.user', 'borrowing.library', 'borrowing.bookCopy.book']);
 
         if ($actor->isStaff()) {
-            $libraryIds = $actor->managedLibraries()->pluck('id');
+            $libraryIds = $actor->managedLibraries()->pluck('libraries.id');
             $query->whereHas('borrowing', fn (Builder $query) => $query->whereIn('library_id', $libraryIds));
         } else {
             $query->whereHas('borrowing', fn (Builder $query) => $query->where('user_id', $actor->id));

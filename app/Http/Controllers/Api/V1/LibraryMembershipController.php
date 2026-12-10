@@ -27,7 +27,7 @@ class LibraryMembershipController extends Controller
         $query = LibraryMembership::query()->with(['user', 'library']);
 
         if ($actor->isStaff()) {
-            $query->whereIn('library_id', $actor->managedLibraries()->pluck('id'));
+            $query->whereIn('library_id', $actor->managedLibraries()->pluck('libraries.id'));
         } else {
             $query->where('user_id', $actor->id);
         }

@@ -13,7 +13,7 @@ http:
     type: json
     data: |-
       {
-        "genre_id": "not-an-integer"
+        "genre_ids": ["not-an-integer"]
       }
 
 runtime:
@@ -24,7 +24,7 @@ runtime:
           expect(res.status).to.equal(422);
           expect(res.body.errors).to.have.property("isbn");
           expect(res.body.errors).to.have.property("title");
-          expect(res.body.errors).to.have.property("genre_id");
+          expect(res.body.errors).to.have.property("genre_ids.0");
         });
 
 settings:
